@@ -361,19 +361,20 @@
 </table>
 <h3 id="3k3s安装参数设置">3、k3s安装参数设置</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-shell" data-lang="shell"><span class="line"><span class="cl"><span class="c1"># 使用docker作为容器运行时</span>
-</span></span><span class="line"><span class="cl">$ curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
+</span></span><span class="line"><span class="cl">$ curl -sfL https://rancher-mirror.rancher.cn/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_MIRROR</span><span class="o">=</span>cn <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_EXEC</span><span class="o">=</span><span class="s2">&#34;--docker&#34;</span> sh -
 </span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl"><span class="c1"># 指定运行时工具</span>
-</span></span><span class="line"><span class="cl">$ curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
+</span></span><span class="line"><span class="cl">$ curl -sfL https://rancher-mirror.rancher.cn/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_MIRROR</span><span class="o">=</span>cn <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_EXEC</span><span class="o">=</span><span class="s2">&#34;--container-runtime-endpoint containerd&#34;</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    sh -
 </span></span><span class="line"><span class="cl">    
 </span></span><span class="line"><span class="cl"><span class="c1"># 设置私有镜像仓库配置文件</span>
 </span></span><span class="line"><span class="cl"><span class="c1"># 默认配置文件: /etc/rancher/k3s/registries.yaml</span>
-</span></span><span class="line"><span class="cl">$ curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
+</span></span><span class="line"><span class="cl">$ curl -sfL https://rancher-mirror.rancher.cn/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_MIRROR</span><span class="o">=</span>cn <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_EXEC</span><span class="o">=</span><span class="s2">&#34;--private-registry xxx&#34;</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    sh -
@@ -382,13 +383,13 @@
 </span></span><span class="line"><span class="cl">$ rout -n
 </span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl"><span class="c1"># K3s server</span>
-</span></span><span class="line"><span class="cl">$ curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
+</span></span><span class="line"><span class="cl">$ curl -sfL https://rancher-mirror.rancher.cn/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_MIRROR</span><span class="o">=</span>cn <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_EXEC</span><span class="o">=</span><span class="s2">&#34;--node-ip=192.168.100.100&#34;</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    sh -
 </span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl"><span class="c1"># K3s agent</span>
-</span></span><span class="line"><span class="cl">$ curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
+</span></span><span class="line"><span class="cl">$ curl -sfL https://rancher-mirror.rancher.cn/k3s/k3s-install.sh <span class="p">|</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_MIRROR</span><span class="o">=</span>cn <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">K3S_URL</span><span class="o">=</span>https://192.168.99.211:6443 <span class="nv">K3S_TOKEN</span><span class="o">=</span>xxx <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">INSTALL_K3S_EXEC</span><span class="o">=</span><span class="s2">&#34;--node-ip=192.168.100.100&#34;</span> <span class="se">\

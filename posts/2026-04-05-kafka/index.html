@@ -27,7 +27,7 @@
         "mainEntityOfPage": {
             "@type": "WebPage",
             "@id": "https:\/\/serialt.github.io\/posts\/2026-04-05-kafka\/"
-        },"genre": "posts","keywords": "Kafka","wordcount":  1182 ,
+        },"genre": "posts","keywords": "Kafka","wordcount":  2930 ,
         "url": "https:\/\/serialt.github.io\/posts\/2026-04-05-kafka\/","datePublished": "2026-04-05T21:57:01+08:00","dateModified": "2026-04-05T21:57:01+08:00","publisher": {
             "@type": "Organization",
             "name": ""},"author": {
@@ -101,8 +101,8 @@
             <div class="toc-content" id="toc-content-auto"></div>
         </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">Kafka</h1><div class="post-meta">
             <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/kafka/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>Kafka</a></span></div>
-            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-04-05">2026-04-05</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;1182 words&nbsp;
-                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;3 minutes&nbsp;</div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-04-05">2026-04-05</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;2930 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;6 minutes&nbsp;</div>
         </div><div class="details toc" id="toc-static"  data-kept="">
                 <div class="details-summary toc-title">
                     <span>Contents</span>
@@ -115,6 +115,7 @@
         <li><a href="#1重要概念">1、重要概念</a></li>
         <li><a href="#2使用场景">2、使用场景</a></li>
         <li><a href="#3使用">3、使用</a></li>
+        <li><a href="#4franz-go">4、franz-go</a></li>
       </ul>
     </li>
   </ul>
@@ -310,6 +311,293 @@
 </span></span><span class="line"><span class="cl">		<span class="p">}</span>
 </span></span><span class="line"><span class="cl">	<span class="p">}</span>
 </span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="4franz-go">4、franz-go</h3>
+<h4 id="核心概念一个客户端两种角色">核心概念：一个客户端，两种角色</h4>
+<p><code>franz-go</code> 的一个显著特点是，你可以用同一个 <code>kgo.Client</code> 实例同时进行生产和消费。创建客户端时通过选项（Options）来配置它的行为。</p>
+<h4 id="生产者producer用法">生产者（Producer）用法</h4>
+<p>生产消息主要通过 <code>Produce</code> 或 <code>ProduceSync</code> 方法。</p>
+<p><strong>异步生产</strong>：通过回调处理结果，适合高吞吐场景。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="nx">record</span> <span class="o">:=</span> <span class="o">&amp;</span><span class="nx">kgo</span><span class="p">.</span><span class="nx">Record</span><span class="p">{</span><span class="nx">Topic</span><span class="p">:</span> <span class="s">&#34;my-topic&#34;</span><span class="p">,</span> <span class="nx">Value</span><span class="p">:</span> <span class="p">[]</span><span class="nb">byte</span><span class="p">(</span><span class="s">&#34;hello&#34;</span><span class="p">)}</span>
+</span></span><span class="line"><span class="cl"><span class="nx">client</span><span class="p">.</span><span class="nf">Produce</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span> <span class="nx">record</span><span class="p">,</span> <span class="kd">func</span><span class="p">(</span><span class="nx">r</span> <span class="o">*</span><span class="nx">kgo</span><span class="p">.</span><span class="nx">Record</span><span class="p">,</span> <span class="nx">err</span> <span class="kt">error</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="nx">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">fmt</span><span class="p">.</span><span class="nf">Printf</span><span class="p">(</span><span class="s">&#34;消息发送失败: %v\n&#34;</span><span class="p">,</span> <span class="nx">err</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">})</span>
+</span></span></code></pre></div><p><strong>同步生产</strong>：<code>ProduceSync</code> 会阻塞直到消息发送完成，便于处理错误。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="k">if</span> <span class="nx">err</span> <span class="o">:=</span> <span class="nx">client</span><span class="p">.</span><span class="nf">ProduceSync</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span> <span class="nx">record</span><span class="p">).</span><span class="nf">FirstErr</span><span class="p">();</span> <span class="nx">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">fmt</span><span class="p">.</span><span class="nf">Printf</span><span class="p">(</span><span class="s">&#34;同步发送失败: %v\n&#34;</span><span class="p">,</span> <span class="nx">err</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h4 id="消费者consumer用法">消费者（Consumer）用法</h4>
+<p>消费通常有两种模式：直接消费（无消费者组）和消费者组（Consumer Group）。</p>
+<p><strong>消费者组模式</strong>：这是最常用的方式，<code>franz-go</code> 会自动处理分区分配和重平衡。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="nx">client</span><span class="p">,</span> <span class="nx">err</span> <span class="o">:=</span> <span class="nx">kgo</span><span class="p">.</span><span class="nf">NewClient</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">kgo</span><span class="p">.</span><span class="nf">SeedBrokers</span><span class="p">(</span><span class="s">&#34;localhost:9092&#34;</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">kgo</span><span class="p">.</span><span class="nf">ConsumerGroup</span><span class="p">(</span><span class="s">&#34;my-group-id&#34;</span><span class="p">),</span> <span class="c1">// 指定组 ID
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="nx">kgo</span><span class="p">.</span><span class="nf">ConsumeTopics</span><span class="p">(</span><span class="s">&#34;my-topic&#34;</span><span class="p">),</span>    <span class="c1">// 订阅主题
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> <span class="nx">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span> <span class="nb">panic</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="k">defer</span> <span class="nx">client</span><span class="p">.</span><span class="nf">Close</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">for</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">fetches</span> <span class="o">:=</span> <span class="nx">client</span><span class="p">.</span><span class="nf">PollFetches</span><span class="p">(</span><span class="nx">ctx</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="nx">errs</span> <span class="o">:=</span> <span class="nx">fetches</span><span class="p">.</span><span class="nf">Errors</span><span class="p">();</span> <span class="nb">len</span><span class="p">(</span><span class="nx">errs</span><span class="p">)</span> <span class="p">&gt;</span> <span class="mi">0</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// 处理拉取错误（非致命错误客户端会内部重试）
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>        <span class="k">continue</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// 遍历记录
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="nx">iter</span> <span class="o">:=</span> <span class="nx">fetches</span><span class="p">.</span><span class="nf">RecordIter</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">    <span class="k">for</span> <span class="p">!</span><span class="nx">iter</span><span class="p">.</span><span class="nf">Done</span><span class="p">()</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">record</span> <span class="o">:=</span> <span class="nx">iter</span><span class="p">.</span><span class="nf">Next</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">fmt</span><span class="p">.</span><span class="nf">Printf</span><span class="p">(</span><span class="s">&#34;收到消息: %s\n&#34;</span><span class="p">,</span> <span class="nb">string</span><span class="p">(</span><span class="nx">record</span><span class="p">.</span><span class="nx">Value</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p><strong>关于位移提交</strong>：默认情况下，客户端每 5 秒自动提交一次位移。默认的自动提交策略是“至少一次”（at-least-once），即提交的是<strong>上一次</strong>轮询到的位移，这可能在重平衡或崩溃时导致少量重复消费。如果你需要更严格的控制，可以禁用自动提交，并在处理完消息后手动调用 <code>CommitRecords</code>。</p>
+<h4 id="安全认证saslssl">安全认证（SASL/SSL）</h4>
+<p>连接云服务（如阿里云日志服务）或启用了安全认证的集群时，需要配置 SASL 和 TLS。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="nx">client</span><span class="p">,</span> <span class="nx">err</span> <span class="o">:=</span> <span class="nx">kgo</span><span class="p">.</span><span class="nf">NewClient</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">kgo</span><span class="p">.</span><span class="nf">SeedBrokers</span><span class="p">(</span><span class="s">&#34;your-endpoint:port&#34;</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">kgo</span><span class="p">.</span><span class="nf">ConsumerGroup</span><span class="p">(</span><span class="s">&#34;group&#34;</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">kgo</span><span class="p">.</span><span class="nf">ConsumeTopics</span><span class="p">(</span><span class="s">&#34;topic&#34;</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">kgo</span><span class="p">.</span><span class="nf">SASL</span><span class="p">(</span><span class="nx">plain</span><span class="p">.</span><span class="nx">Auth</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">User</span><span class="p">:</span> <span class="s">&#34;your-access-key-id&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">Pass</span><span class="p">:</span> <span class="s">&#34;your-access-key-secret&#34;</span><span class="p">,</span> <span class="c1">// 某些云服务格式为 &#34;id#secret&#34;
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="p">}.</span><span class="nf">AsMechanism</span><span class="p">()),</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">kgo</span><span class="p">.</span><span class="nf">Dialer</span><span class="p">((</span><span class="o">&amp;</span><span class="nx">tls</span><span class="p">.</span><span class="nx">Dialer</span><span class="p">{</span><span class="nx">NetDialer</span><span class="p">:</span> <span class="o">&amp;</span><span class="nx">net</span><span class="p">.</span><span class="nx">Dialer</span><span class="p">{</span><span class="nx">Timeout</span><span class="p">:</span> <span class="mi">10</span> <span class="o">*</span> <span class="nx">time</span><span class="p">.</span><span class="nx">Second</span><span class="p">}}).</span><span class="nx">DialContext</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl"><span class="p">)</span>
+</span></span></code></pre></div><h4 id="5kafka集群">5、kafka集群</h4>
+<p>Kafka 是一个分布式、高吞吐、持久化的消息队列系统，常用于：</p>
+<ul>
+<li>微服务之间的异步通信。</li>
+<li>日志采集与集中处理。</li>
+<li>业务事件流转。</li>
+<li>数据库 CDC 数据同步。</li>
+<li>实时数据分析。</li>
+<li>削峰填谷和任务解耦。</li>
+</ul>
+<p><strong>Broker 集群 + Topic/Partition + 副本机制 + Controller + Producer/Consumer + 监控体系。</strong></p>
+<p>Kafka 集群主要由以下组件组成：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+<th>运维关注点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Broker</td>
+<td>Kafka 消息节点</td>
+<td>CPU、内存、磁盘、网络</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>集群元数据管理和协调</td>
+<td>Controller 高可用</td>
+</tr>
+<tr>
+<td>Topic</td>
+<td>消息主题</td>
+<td>分区数量、保留策略</td>
+</tr>
+<tr>
+<td>Partition</td>
+<td>消息分区</td>
+<td>分区分布、负载均衡</td>
+</tr>
+<tr>
+<td>Replica</td>
+<td>分区副本</td>
+<td>副本同步、故障恢复</td>
+</tr>
+<tr>
+<td>Producer</td>
+<td>消息生产者</td>
+<td>发送成功率、重试</td>
+</tr>
+<tr>
+<td>Consumer</td>
+<td>消息消费者</td>
+<td>消费延迟、消费积压</td>
+</tr>
+<tr>
+<td>KRaft</td>
+<td>元数据管理机制</td>
+<td>Controller Quorum</td>
+</tr>
+</tbody>
+</table>
+<h4 id="1broker">1）Broker</h4>
+<p>Broker 是 Kafka 集群中的实际工作节点。</p>
+<p>Broker 主要负责：</p>
+<ul>
+<li>接收 Producer 消息。</li>
+<li>将消息写入本地磁盘。</li>
+<li>提供 Consumer 消息读取。</li>
+<li>管理 Partition 和 Replica。</li>
+<li>参与副本同步和 Leader 选举。</li>
+</ul>
+<p>运维重点：</p>
+<ul>
+<li>磁盘容量和磁盘 IO。</li>
+<li>网络带宽。</li>
+<li>JVM Heap 和 GC（传统 JVM 部署）。</li>
+<li>Broker 存活状态。</li>
+<li>Partition 分布是否均衡。</li>
+</ul>
+<h4 id="2controller">2）Controller</h4>
+<p>Controller 负责 Kafka 集群的协调和元数据管理。</p>
+<p>主要职责：</p>
+<ul>
+<li>管理 Broker 注册信息。</li>
+<li>管理 Topic 和 Partition 元数据。</li>
+<li>处理 Leader 选举。</li>
+<li>处理 Broker 上下线。</li>
+<li>协调 Partition 副本状态。</li>
+</ul>
+<p>Kafka 有两种元数据管理模式：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ZooKeeper</td>
+<td>旧版 Kafka 使用 ZooKeeper</td>
+</tr>
+<tr>
+<td>KRaft</td>
+<td>新版本 Kafka 使用内置 Raft 协议</td>
+</tr>
+</tbody>
+</table>
+<p><strong>生产环境建议使用 KRaft 模式</strong>，不再单独部署 ZooKeeper。</p>
+<p>KRaft 有两种角色：</p>
+<ul>
+<li>Broker：处理消息读写。</li>
+<li>Controller：处理元数据和集群协调。</li>
+</ul>
+<p>可以采用 Controller 与 Broker 混合部署，也可以独立部署 Controller。</p>
+<p>生产环境建议独立部署 3 个 Controller，形成多数派仲裁。</p>
+<h4 id="3kafka-核心存储结构">3）Kafka 核心存储结构</h4>
+<p><strong>Topic</strong></p>
+<p>Topic 是消息主题，可以理解为消息分类。</p>
+<p><strong>Partition</strong></p>
+<p>Partition 是 Kafka 实际存储消息的基本单位。</p>
+<pre tabindex="0"><code>kafka-topics.sh \
+  --bootstrap-server kafka-1:9092 \
+  --create \
+  --topic order-topic \
+  --partitions 3 \
+  --replication-factor 3
+</code></pre><p>表示：</p>
+<ul>
+<li>Topic：order-topic</li>
+<li>Partition：3</li>
+<li>副本数：3</li>
+</ul>
+<p><strong>Replica 副本机制</strong></p>
+<p>假设有 3 个 Broker，Topic 有 3 个 Partition，副本数为 3：</p>
+<p>核心概念：</p>
+<ul>
+<li>Leader：负责处理 Partition 的读写请求。</li>
+<li>Follower：负责同步 Leader 的数据。</li>
+<li>ISR：与 Leader 保持同步的副本集合。</li>
+<li>AR：该 Partition 的全部分配副本。</li>
+</ul>
+<p>如果 Leader 所在 Broker 宕机，Kafka 会从符合条件的 ISR 副本中选举新的 Leader。</p>
+<p>这就是 Kafka 的数据高可用机制。</p>
+<h4 id="4-kafka-集群高可用设计">4) Kafka 集群高可用设计</h4>
+<p>生产环境常见配置：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>建议</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Broker</td>
+<td>3 个起</td>
+<td>消息节点</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>3 个</td>
+<td>KRaft 仲裁</td>
+</tr>
+<tr>
+<td>Replication Factor</td>
+<td>3</td>
+<td>每个 Partition 3 份副本</td>
+</tr>
+<tr>
+<td>min.insync.replicas</td>
+<td>2</td>
+<td>最少 2 个 ISR 副本</td>
+</tr>
+<tr>
+<td>acks</td>
+<td>all</td>
+<td>Producer 等待 ISR 确认</td>
+</tr>
+<tr>
+<td>unclean.leader.election.enable</td>
+<td>false</td>
+<td>禁止非 ISR 副本强制选主</td>
+</tr>
+</tbody>
+</table>
+<h4 id="5kafka--常见运维操作">5）kafka  常见运维操作</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 查看集群 Broker</span>
+</span></span><span class="line"><span class="cl">bin/kafka-broker-api-versions.sh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bootstrap-server kafka-1:9092
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看所有 Topic  </span>
+</span></span><span class="line"><span class="cl">bin/kafka-topics.sh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bootstrap-server kafka-1:9092 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --list
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Topic 分区和副本</span>
+</span></span><span class="line"><span class="cl">bin/kafka-topics.sh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bootstrap-server kafka-1:9092 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --describe <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --topic order-topic
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Consumer Group</span>
+</span></span><span class="line"><span class="cl">bin/kafka-consumer-groups.sh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bootstrap-server kafka-1:9092 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --list
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看具体消费情况：</span>
+</span></span><span class="line"><span class="cl">bin/kafka-consumer-groups.sh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bootstrap-server kafka-1:9092 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --describe <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --group order-service
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 KRaft Controller 状态  </span>
+</span></span><span class="line"><span class="cl">bin/kafka-metadata-quorum.sh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bootstrap-server kafka-1:9092 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  describe --status
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看副本同步情况：</span>
+</span></span><span class="line"><span class="cl">bin/kafka-metadata-quorum.sh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bootstrap-server kafka-1:9092 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  describe --replication
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 修改消息保留时间</span>
+</span></span><span class="line"><span class="cl">bin/kafka-configs.sh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bootstrap-server kafka-1:9092 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --entity-type topics <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --entity-name order-topic <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --alter <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --add-config retention.ms<span class="o">=</span><span class="m">604800000</span>
 </span></span></code></pre></div></div><div class="post-footer" id="post-footer">
     <div class="post-info">
         <div class="post-info-line">

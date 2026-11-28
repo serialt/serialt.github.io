@@ -7,16 +7,16 @@
         <title>postgresql - Blog</title><meta name="Description" content="This is my cool site"><meta property="og:title" content="postgresql" />
 <meta property="og:description" content="PostgreSQL 一、安装 docker 安装 # docker-compose.yaml version: &#34;3&#34; services: postgres10-5432: image: &#34;postgres:10-bullseye&#34; container_name: postgres10-5432 shm_size: &#34;1gb&#34; restart: always ports: - &#34;5432:5432&#34; volumes: - /data/postgresql:/var/lib/postgresql/data - $PWD/init.sql:/docker-entrypoint-initdb.d/init.sql environment: - POSTGRES_PASSWORD=xxxxxxxxxxx # init.sql CREATE USER db_user WITH CREATEDB ENCRYPTED PASSWORD &#39;xxxxxxxxxx&#39;; alter user db_user superuser; mac ### install # 安装指定版本需要加@,例如 @14 brew install postgresql@14 # 查" />
 <meta property="og:type" content="article" />
-<meta property="og:url" content="https://serialt.github.io/posts/2023-11-12-postgresql/" /><meta property="article:section" content="posts" />
-<meta property="article:published_time" content="2024-08-11T11:30:27+08:00" />
-<meta property="article:modified_time" content="2024-08-11T11:30:27+08:00" /><meta property="og:site_name" content="Log" />
+<meta property="og:url" content="https://serialt.github.io/posts/2026-11-25-postgresql/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-11-25T11:30:27+08:00" />
+<meta property="article:modified_time" content="2026-11-25T11:30:27+08:00" /><meta property="og:site_name" content="Log" />
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="postgresql"/>
 <meta name="twitter:description" content="PostgreSQL 一、安装 docker 安装 # docker-compose.yaml version: &#34;3&#34; services: postgres10-5432: image: &#34;postgres:10-bullseye&#34; container_name: postgres10-5432 shm_size: &#34;1gb&#34; restart: always ports: - &#34;5432:5432&#34; volumes: - /data/postgresql:/var/lib/postgresql/data - $PWD/init.sql:/docker-entrypoint-initdb.d/init.sql environment: - POSTGRES_PASSWORD=xxxxxxxxxxx # init.sql CREATE USER db_user WITH CREATEDB ENCRYPTED PASSWORD &#39;xxxxxxxxxx&#39;; alter user db_user superuser; mac ### install # 安装指定版本需要加@,例如 @14 brew install postgresql@14 # 查"/>
 <meta name="application-name" content="My cool site">
 <meta name="apple-mobile-web-app-title" content="My cool site"><meta name="theme-color" content="#ffffff"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2023-11-12-postgresql/" /><link rel="prev" href="https://serialt.github.io/posts/2023-11-11-go-basic/" /><link rel="next" href="https://serialt.github.io/posts/2024-08-11-containerd-exit/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2026-11-25-postgresql/" /><link rel="prev" href="https://serialt.github.io/posts/2026-11-08-grpc-go/" /><link rel="next" href="https://serialt.github.io/posts/2026-11-25-redis/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
         <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"></noscript><link rel="preload" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
         <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></noscript><script type="application/ld+json">
     {
@@ -26,9 +26,9 @@
         "inLanguage": "zh-CN",
         "mainEntityOfPage": {
             "@type": "WebPage",
-            "@id": "https:\/\/serialt.github.io\/posts\/2023-11-12-postgresql\/"
-        },"genre": "posts","keywords": "pg, postgresql, db","wordcount":  2715 ,
-        "url": "https:\/\/serialt.github.io\/posts\/2023-11-12-postgresql\/","datePublished": "2024-08-11T11:30:27+08:00","dateModified": "2024-08-11T11:30:27+08:00","publisher": {
+            "@id": "https:\/\/serialt.github.io\/posts\/2026-11-25-postgresql\/"
+        },"genre": "posts","keywords": "pg, postgresql, db","wordcount":  4705 ,
+        "url": "https:\/\/serialt.github.io\/posts\/2026-11-25-postgresql\/","datePublished": "2026-11-25T11:30:27+08:00","dateModified": "2026-11-25T11:30:27+08:00","publisher": {
             "@type": "Organization",
             "name": ""},"author": {
                 "@type": "Person",
@@ -101,8 +101,8 @@
             <div class="toc-content" id="toc-content-auto"></div>
         </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">postgresql</h1><div class="post-meta">
             <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/database/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>Database</a></span></div>
-            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2024-08-11">2024-08-11</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;2715 words&nbsp;
-                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;6 minutes&nbsp;</div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-11-25">2026-11-25</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;4705 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;10 minutes&nbsp;</div>
         </div><div class="details toc" id="toc-static"  data-kept="">
                 <div class="details-summary toc-title">
                     <span>Contents</span>
@@ -123,6 +123,18 @@
         <li><a href="#2从节点上操作">2、从节点上操作</a></li>
         <li><a href="#3验证">3、验证</a></li>
         <li><a href="#4查看主从延迟">4、查看主从延迟</a></li>
+      </ul>
+    </li>
+    <li><a href="#四cloudnative-pg">四、cloudnative-pg</a>
+      <ul>
+        <li></li>
+        <li><a href="#安装">安装</a></li>
+        <li><a href="#创建集群">创建集群</a></li>
+        <li><a href="#连接pg">连接PG</a></li>
+        <li><a href="#验证故障切换">验证故障切换</a></li>
+        <li><a href="#数据备份">数据备份</a></li>
+        <li><a href="#恢复数据库">恢复数据库</a></li>
+        <li><a href="#配置连接池">配置连接池</a></li>
       </ul>
     </li>
   </ul>
@@ -468,11 +480,394 @@ postgres=# show timezone;
 </span></span></span></code></pre></div><h3 id="4查看主从延迟">4、查看主从延迟</h3>
 <p>如果主库没有插入或者修改的数据的sql执行，主从同步的延时会逐渐增加</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sql" data-lang="sql"><span class="line"><span class="cl"><span class="k">select</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">pg_last_xact_replay_timestamp</span><span class="p">()</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">replication_delay</span><span class="p">;</span><span class="w">
-</span></span></span></code></pre></div></div><div class="post-footer" id="post-footer">
+</span></span></span></code></pre></div><h2 id="四cloudnative-pg">四、cloudnative-pg</h2>
+<p>CloudNativePG（简称 CNPG）是一个开源的 Kubernetes Operator，专门用于管理 PostgreSQL 集群的完整生命周期。它最初由 EDB 创建，后捐赠给 CNCF，并于 2026 年 11 月正式成为 CNCF 孵化项目。项目采用 Apache 2.0 许可证，目标是让 PostgreSQL 在 Kubernetes 上以云原生方式运行，无需依赖外部故障转移工具。</p>
+<h4 id="核心架构与设计理念">核心架构与设计理念</h4>
+<p>CNPG 的核心是一个名为 <code>Cluster</code> 的自定义资源（CRD），它声明式地描述一个 PostgreSQL 集群：一个主实例负责写入，零个或多个副本实例负责高可用和读扩展。与传统方案不同，CNPG <strong>不使用 StatefulSet</strong> 来管理 PostgreSQL 实例，而是由 Operator 直接管理 Pod 和卷，从而实现对故障转移、滚动更新和自愈的精细控制</p>
+<p>每个 PostgreSQL Pod 内运行一个 <strong>Instance Manager</strong> 作为 PID 1，负责管理 PostgreSQL 进程的生命周期、执行主库提升、报告健康状态和复制延迟，并响应 Kubernetes 探针。整个架构没有 Sidecar 容器，保持简洁。</p>
+<p><strong>主要功能</strong></p>
+<ul>
+<li><strong>高可用与自愈</strong>：自动故障转移（基于最新数据的副本提升为主库），失败副本自动重建。1.30 版本引入了基于 Lease 的主库选举机制，进一步收紧切换窗口。</li>
+<li><strong>声明式管理</strong>：通过 Kubernetes 清单管理 PostgreSQL 配置、角色、数据库、扩展等。1.30 新增 <code>DatabaseRole</code> CRD，支持 GitOps 友好的角色管理，并可自动签发 TLS 客户端证书实现免密认证。</li>
+<li><strong>备份与恢复</strong>：通过 CNPG-I 插件架构支持持续物理备份和恢复，包括 WAL 归档、全量备份、时间点恢复（PITR）。社区维护的 Barman Cloud 插件是推荐的对象存储备份方案。</li>
+<li><strong>连接池</strong>：内置基于 PgBouncer 的连接池支持。</li>
+<li><strong>副本集群</strong>：支持跨多个 Kubernetes 集群的分布式 PostgreSQL 拓扑，适用于混合云和多云场景。</li>
+<li><strong>监控</strong>：内置 Prometheus 指标导出器，默认监听 9187 端口。</li>
+</ul>
+<pre tabindex="0"><code>              Go Backend
+                   |
+                   |
+           pg18-rw:5432
+                   |
+          +--------+--------+
+          |        |        |
+        pg-1     pg-2     pg-3
+        Primary  Replica  Replica
+          |        ^        ^
+          +--------+--------+
+             Streaming
+             Replication
+
+          CloudNativePG
+              Operator
+</code></pre><h3 id="安装">安装</h3>
+<pre tabindex="0"><code>helm repo add cnpg https://cloudnative-pg.github.io/charts
+helm repo update
+
+helm upgrade --install cnpg \
+  cnpg/cloudnative-pg \
+  --namespace app \
+  --create-namespace
+  
+  
+kubectl get pods -n app
+
+kubectl get crd clusters.postgresql.cnpg.io
+</code></pre><h3 id="创建集群">创建集群</h3>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">apiVersion: postgresql.cnpg.io/v1
+</span></span><span class="line"><span class="cl">kind: Cluster
+</span></span><span class="line"><span class="cl">metadata:
+</span></span><span class="line"><span class="cl">  name: pg18
+</span></span><span class="line"><span class="cl">  namespace: database
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">spec:
+</span></span><span class="line"><span class="cl">  instances: <span class="m">3</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  bootstrap:
+</span></span><span class="line"><span class="cl">    initdb:
+</span></span><span class="line"><span class="cl">      database: app
+</span></span><span class="line"><span class="cl">      owner: app
+</span></span><span class="line"><span class="cl">      secret:
+</span></span><span class="line"><span class="cl">        name: pg18-superuser
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  storage:
+</span></span><span class="line"><span class="cl">    <span class="c1"># k3s</span>
+</span></span><span class="line"><span class="cl">    <span class="c1"># storageClass: local-path</span>
+</span></span><span class="line"><span class="cl">    <span class="c1"># docker desktop</span>
+</span></span><span class="line"><span class="cl">    <span class="c1"># storageClass: hostpath</span>
+</span></span><span class="line"><span class="cl">    size: 10Gi
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  resources:
+</span></span><span class="line"><span class="cl">    requests:
+</span></span><span class="line"><span class="cl">      memory: 1Gi
+</span></span><span class="line"><span class="cl">      cpu: 500m
+</span></span><span class="line"><span class="cl">    limits:
+</span></span><span class="line"><span class="cl">      memory: 2Gi
+</span></span><span class="line"><span class="cl">      cpu: <span class="s2">&#34;2&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  postgresql:
+</span></span><span class="line"><span class="cl">    parameters:
+</span></span><span class="line"><span class="cl">      max_connections: <span class="s2">&#34;200&#34;</span>
+</span></span><span class="line"><span class="cl">      shared_buffers: <span class="s2">&#34;512MB&#34;</span>
+</span></span><span class="line"><span class="cl">      wal_level: replica
+</span></span><span class="line"><span class="cl">      max_wal_senders: <span class="s2">&#34;10&#34;</span>
+</span></span><span class="line"><span class="cl">      max_replication_slots: <span class="s2">&#34;10&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  affinity:
+</span></span><span class="line"><span class="cl">    enablePodAntiAffinity: <span class="nb">true</span>
+</span></span><span class="line"><span class="cl">    topologyKey: kubernetes.io/hostname
+</span></span><span class="line"><span class="cl">    <span class="c1"># 单节点改成 preferred,否则为required</span>
+</span></span><span class="line"><span class="cl">    podAntiAffinityType: preferred
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">#   monitoring:</span>
+</span></span><span class="line"><span class="cl"><span class="c1">#     enablePodMonitor: true</span>
+</span></span></code></pre></div><p>这里有几个重点：</p>
+<ul>
+<li><code>instances: 3</code>：一个主库、两个备库。</li>
+<li><code>affinity</code>：尽可能将数据库实例分散到不同节点。</li>
+<li><code>storage</code>：每个实例独立 PVC。</li>
+<li><code>monitoring</code>：启用 Prometheus PodMonitor。</li>
+</ul>
+<p>注意：<code>PodMonitor</code> 需要集群已经安装 Prometheus Operator CRD。如果你的 Prometheus 是普通 Prometheus + Alloy 方案，可以先关闭 <code>enablePodMonitor</code>，后续再配置 Prometheus 抓取 9187 端口。</p>
+<h3 id="连接pg">连接PG</h3>
+<p>CloudNativePG 自动创建三个 Service。</p>
+<p>主要使用下面三个：</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>用途</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pg18-rw</code></td>
+<td>主库读写</td>
+<td><strong>Read-Write</strong>，始终指向当前主实例</td>
+</tr>
+<tr>
+<td><code>pg18-ro</code></td>
+<td>备库只读</td>
+<td><strong>Read-Only</strong>，指向所有健康副本</td>
+</tr>
+<tr>
+<td><code>pg18-r</code></td>
+<td>所有可用实例</td>
+<td><strong>Read</strong>，指向所有可用实例（主+副本）</td>
+</tr>
+</tbody>
+</table>
+<pre tabindex="0"><code>pg18-rw.database.svc.cluster.local:5432
+
+dsn := &#34;host=pg18-rw.database.svc.cluster.local &#34; +
+    &#34;user=app &#34; +
+    &#34;password=ChangeMe-StrongPassword &#34; +
+    &#34;dbname=app &#34; +
+    &#34;port=5432 &#34; +
+    &#34;sslmode=require &#34; +
+    &#34;TimeZone=Asia/Shanghai&#34;
+
+db, err := gorm.Open(postgres.Open(dsn), &amp;gorm.Config{})
+if err != nil {
+    panic(err)
+}
+</code></pre><h3 id="验证故障切换">验证故障切换</h3>
+<p>查看主库：</p>
+<pre tabindex="0"><code>kubectl get pods -n database -o wide
+
+kubectl get cluster pg18 -n database
+</code></pre><p>使用 CNPG 插件查看集群：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v1.30.2/kubectl-cnpg_1.30.2_darwin_arm64.tar.gz
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">kubectl cnpg status pg18 -n database
+</span></span><span class="line"><span class="cl">Instances status
+</span></span><span class="line"><span class="cl">Name    Current LSN  Replication role  Status  QoS        Manager Version  Node
+</span></span><span class="line"><span class="cl">----    -----------  ----------------  ------  ---        ---------------  ----
+</span></span><span class="line"><span class="cl">pg18-2  0/9004728    Primary           OK      Burstable  1.30.2           docker-desktop
+</span></span><span class="line"><span class="cl">pg18-1  0/9004728    Standby <span class="o">(</span>async<span class="o">)</span>   OK      Burstable  1.30.2           docker-desktop
+</span></span><span class="line"><span class="cl">pg18-3  0/9004728    Standby <span class="o">(</span>async<span class="o">)</span>   OK      Burstable  1.30.2           docker-desktop
+</span></span></code></pre></div><pre tabindex="0"><code># 模拟主库故障
+kubectl delete pod pg18-1 -n database
+
+注意：实际主库 Pod 名称以 kubectl get pods 为准。
+kubectl get pods -n database -w
+
+# CNPG 会检测主库故障，并根据集群状态选择合适的副本提升为主库,应用不需要修改连接地址。
+pg18-rw.database.svc.cluster.local:5432
+</code></pre><h3 id="数据备份">数据备份</h3>
+<p>CloudNativePG + Barman Cloud Plugin + S3 / MinIO / OBS</p>
+<p>实现：</p>
+<ul>
+<li>定时全量备份。</li>
+<li>WAL 持续归档。</li>
+<li>时间点恢复（PITR）。</li>
+<li>异地备份。</li>
+</ul>
+<pre tabindex="0"><code>helm upgrade --install plugin-barman-cloud \
+  cnpg/plugin-barman-cloud \
+  --namespace app
+</code></pre><p>配置对象存储</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">postgresql/
+</span></span><span class="line"><span class="cl">├── namespace.yaml
+</span></span><span class="line"><span class="cl">├── secret.yaml
+</span></span><span class="line"><span class="cl">├── cluster.yaml
+</span></span><span class="line"><span class="cl">├── pooler.yaml
+</span></span><span class="line"><span class="cl">└── backup/
+</span></span><span class="line"><span class="cl">    ├── objectstore.yaml
+</span></span><span class="line"><span class="cl">    └── scheduled-backup.yaml
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl"><span class="c1"># backup/secret.yaml</span>
+</span></span><span class="line"><span class="cl">apiVersion: v1
+</span></span><span class="line"><span class="cl">kind: Secret
+</span></span><span class="line"><span class="cl">metadata:
+</span></span><span class="line"><span class="cl">  name: pg18-s3-credentials
+</span></span><span class="line"><span class="cl">  namespace: database
+</span></span><span class="line"><span class="cl">type: Opaque
+</span></span><span class="line"><span class="cl">stringData:
+</span></span><span class="line"><span class="cl">  ACCESS_KEY_ID: <span class="s2">&#34;YOUR_ACCESS_KEY&#34;</span>
+</span></span><span class="line"><span class="cl">  ACCESS_SECRET_KEY: <span class="s2">&#34;YOUR_SECRET_KEY&#34;</span>
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># backup/objectstore.yaml  </span>
+</span></span><span class="line"><span class="cl">apiVersion: barmancloud.cnpg.io/v1
+</span></span><span class="line"><span class="cl">kind: ObjectStore
+</span></span><span class="line"><span class="cl">metadata:
+</span></span><span class="line"><span class="cl">  name: pg18-backup
+</span></span><span class="line"><span class="cl">  namespace: database
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">spec:
+</span></span><span class="line"><span class="cl">  configuration:
+</span></span><span class="line"><span class="cl">    <span class="c1"># S3 Bucket 和备份目录</span>
+</span></span><span class="line"><span class="cl">    destinationPath: s3://postgres-backup/pg18
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># S3 兼容存储地址</span>
+</span></span><span class="line"><span class="cl">    endpointURL: https://s3.example.com
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    s3Credentials:
+</span></span><span class="line"><span class="cl">      accessKeyId:
+</span></span><span class="line"><span class="cl">        name: pg18-s3-credentials
+</span></span><span class="line"><span class="cl">        key: ACCESS_KEY_ID
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">      secretAccessKey:
+</span></span><span class="line"><span class="cl">        name: pg18-s3-credentials
+</span></span><span class="line"><span class="cl">        key: ACCESS_SECRET_KEY
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># WAL 归档压缩</span>
+</span></span><span class="line"><span class="cl">    wal:
+</span></span><span class="line"><span class="cl">      compression: gzip
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 全量备份压缩</span>
+</span></span><span class="line"><span class="cl">    data:
+</span></span><span class="line"><span class="cl">      compression: gzip
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1"># 保留最近 30 天的备份</span>
+</span></span><span class="line"><span class="cl">  retentionPolicy: <span class="s2">&#34;30d&#34;</span>
+</span></span></code></pre></div><p>在现有 <code>cluster.yaml</code> 的 <code>spec</code> 下增加：</p>
+<pre tabindex="0"><code>imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+</code></pre><p><strong>配置自动定时备份</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">postgresql.cnpg.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">ScheduledBackup</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">pg18-daily-backup</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">database</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="c"># 每天凌晨 2 点</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">schedule</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;0 0 2 * * *&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">backupOwnerReference</span><span class="p">:</span><span class="w"> </span><span class="l">self</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">cluster</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">pg18</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l">plugin</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">pluginConfiguration</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">barman-cloud.cloudnative-pg.io</span><span class="w">
+</span></span></span></code></pre></div><p>部署</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 1. 创建凭据</span>
+</span></span><span class="line"><span class="cl">kubectl apply -f backup/secret.yaml
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 2. 创建对象存储</span>
+</span></span><span class="line"><span class="cl">kubectl apply -f backup/objectstore.yaml
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 3. 启用 PostgreSQL WAL 归档</span>
+</span></span><span class="line"><span class="cl">kubectl apply -f cluster.yaml
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 4. 创建自动备份计划</span>
+</span></span><span class="line"><span class="cl">kubectl apply -f backup/scheduled-backup.yaml
+</span></span></code></pre></div><p>手动备份</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">kubectl cnpg backup pg18 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -n database <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --method<span class="o">=</span>plugin <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --plugin-name<span class="o">=</span>barman-cloud.cloudnative-pg.io
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl">kubectl get backup -n database -w  
+</span></span></code></pre></div><h3 id="恢复数据库">恢复数据库</h3>
+<p>Barman Cloud Plugin 支持两种恢复方式：</p>
+<ol>
+<li>完整恢复：恢复最近一次可用的基础备份。</li>
+<li>PITR：恢复到指定时间点。</li>
+</ol>
+<p>注意，恢复操作不是直接覆盖现有数据库，而是创建一个新的 PostgreSQL Cluster，再从对象存储恢复数据并重放 WAL。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">postgresql.cnpg.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Cluster</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">pg18-restore</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">database</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">instances</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">imageName</span><span class="p">:</span><span class="w"> </span><span class="l">ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">bootstrap</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">recovery</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l">pg18-backup</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">externalClusters</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">pg18-backup</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">plugin</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">barman-cloud.cloudnative-pg.io</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">parameters</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">barmanObjectName</span><span class="p">:</span><span class="w"> </span><span class="l">pg18-backup</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">serverName</span><span class="p">:</span><span class="w"> </span><span class="l">pg18</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">storage</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l">50Gi</span><span class="w">
+</span></span></span></code></pre></div><p>这是完整恢复的基础示例。PITR 还需要在 <code>bootstrap.recovery</code> 中配置 <code>recoveryTarget.targetTime</code>。</p>
+<h3 id="配置连接池">配置连接池</h3>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">postgresql.cnpg.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pooler</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">pg18-pooler-rw</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">database</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">cluster</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">pg18</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">instances</span><span class="p">:</span><span class="w"> </span><span class="m">2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">rw</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">pgbouncer</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">poolMode</span><span class="p">:</span><span class="w"> </span><span class="l">transaction</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">parameters</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># 客户端最大连接数（每个 Pod）</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">max_client_conn</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;500&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># 每个用户/数据库池的默认服务端连接数</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">default_pool_size</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;20&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># 每个池的最小服务端连接数</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">min_pool_size</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;5&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># 额外预留连接</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">reserve_pool_size</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;5&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">reserve_pool_timeout</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;3&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># 单数据库服务端连接上限</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">max_db_connections</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;100&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># 超时设置</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">server_idle_timeout</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;600&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">client_idle_timeout</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;600&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">query_wait_timeout</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;120&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># 统计信息刷新间隔</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">stats_period</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;60&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">template</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">labels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">pg18-pooler</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">pgbouncer</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">resources</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">requests</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l">100m</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l">128Mi</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">limits</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l">500m</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l">512Mi</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">podAntiAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">preferredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">podAffinityTerm</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">kubernetes.io/hostname</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                  </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                    </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">pg18-pooler</span><span class="w">
+</span></span></span></code></pre></div><p>这里有两个重要概念：</p>
+<ul>
+<li><code>max_client_conn</code>：每个 PgBouncer Pod 能接受的客户端连接数。</li>
+<li><code>default_pool_size</code>：每个用户/数据库连接池允许建立的默认 PostgreSQL 后端连接数。</li>
+</ul>
+</div><div class="post-footer" id="post-footer">
     <div class="post-info">
         <div class="post-info-line">
             <div class="post-info-mod">
-                <span>Updated on 2024-08-11</span>
+                <span>Updated on 2026-11-25</span>
             </div></div>
         <div class="post-info-line">
             <div class="post-info-md"></div>
@@ -489,8 +884,8 @@ postgres=# show timezone;
         </section>
     </div>
 
-    <div class="post-nav"><a href="/posts/2023-11-11-go-basic/" class="prev" rel="prev" title="Go basic"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>Go basic</a>
-            <a href="/posts/2024-08-11-containerd-exit/" class="next" rel="next" title="containerd-exit-code">containerd-exit-code<i class="fas fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
+    <div class="post-nav"><a href="/posts/2026-11-08-grpc-go/" class="prev" rel="prev" title="gRPC"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>gRPC</a>
+            <a href="/posts/2026-11-25-redis/" class="next" rel="next" title="redis">redis<i class="fas fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
 </div>
 </article></div>
             </main><footer class="footer">

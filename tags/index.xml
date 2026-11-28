@@ -4,7 +4,39 @@
         <link>https://serialt.github.io/tags/</link>
         <description>Tags - Tag - Blog</description>
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
-            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 08 Nov 2026 22:50:01 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/" rel="self" type="application/rss+xml" /><item>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Wed, 25 Nov 2026 19:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/" rel="self" type="application/rss+xml" /><item>
+    <title>redis</title>
+    <link>https://serialt.github.io/tags/redis/</link>
+    <pubDate>Wed, 25 Nov 2026 19:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/redis/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>db</title>
+    <link>https://serialt.github.io/tags/db/</link>
+    <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/db/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>pg</title>
+    <link>https://serialt.github.io/tags/pg/</link>
+    <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/pg/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>postgresql</title>
+    <link>https://serialt.github.io/tags/postgresql/</link>
+    <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/postgresql/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
     <title>grpc</title>
     <link>https://serialt.github.io/tags/grpc/</link>
     <pubDate>Sun, 08 Nov 2026 22:50:01 &#43;0800</pubDate>
@@ -50,38 +82,6 @@
     <pubDate>Sun, 06 Sep 2026 21:50:01 &#43;0800</pubDate>
     <author>serialt</author>
     <guid>https://serialt.github.io/tags/dev-tf/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>rust</title>
-    <link>https://serialt.github.io/tags/rust/</link>
-    <pubDate>Fri, 28 Aug 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/rust/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>river</title>
-    <link>https://serialt.github.io/tags/river/</link>
-    <pubDate>Sat, 22 Aug 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/river/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>kube-operator</title>
-    <link>https://serialt.github.io/tags/kube-operator/</link>
-    <pubDate>Tue, 26 May 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/kube-operator/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>operator-sdk</title>
-    <link>https://serialt.github.io/tags/operator-sdk/</link>
-    <pubDate>Tue, 26 May 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/operator-sdk/</guid>
     <description><![CDATA[]]></description>
 </item>
 </channel>

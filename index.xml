@@ -4,9 +4,25 @@
         <link>https://serialt.github.io/</link>
         <description>This is my cool site</description>
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
-            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 08 Nov 2026 22:50:01 &#43;0800</lastBuildDate>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Wed, 25 Nov 2026 19:45:27 &#43;0800</lastBuildDate>
             <atom:link href="https://serialt.github.io/index.xml" rel="self" type="application/rss+xml" />
         <item>
+    <title>redis</title>
+    <link>https://serialt.github.io/posts/2026-11-25-redis/</link>
+    <pubDate>Wed, 25 Nov 2026 19:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-25-redis/</guid>
+    <description><![CDATA[Redis Redis 特点 开源数据库 配置简单 支持内存存储数据 支持持久化存储数据 datafile 数据文件 *.rdb aof(append only file)文件，日志文件 支持多实例部署 支持主从复制、集群 支持事务]]></description>
+</item>
+<item>
+    <title>postgresql</title>
+    <link>https://serialt.github.io/posts/2026-11-25-postgresql/</link>
+    <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-25-postgresql/</guid>
+    <description><![CDATA[PostgreSQL 一、安装 docker 安装 # docker-compose.yaml version: &#34;3&#34; services: postgres10-5432: image: &#34;postgres:10-bullseye&#34; container_name: postgres10-5432 shm_size: &#34;1gb&#34; restart: always ports: - &#34;5432:5432&#34; volumes: - /data/postgresql:/var/lib/postgresql/data - $PWD/init.sql:/docker-entrypoint-initdb.d/init.sql environment: - POSTGRES_PASSWORD=xxxxxxxxxxx # init.sql CREATE USER db_user WITH CREATEDB ENCRYPTED PASSWORD &#39;xxxxxxxxxx&#39;; alter user db_user superuser; mac ### install # 安装指定版本需要加@,例如 @14 brew install postgresql@14 # 查]]></description>
+</item>
+<item>
     <title>gRPC</title>
     <link>https://serialt.github.io/posts/2026-11-08-grpc-go/</link>
     <pubDate>Sun, 08 Nov 2026 22:50:01 &#43;0800</pubDate>
@@ -69,22 +85,6 @@
     <author>serialt</author>
     <guid>https://serialt.github.io/posts/2026-08-22-river/</guid>
     <description><![CDATA[River 简单来说，River 是一个专为 Go 设计的作业队列库，但它不是那种「又一个轮子」的存在。它最大的特点是什么？把队列和 PostgreSQL深度绑]]></description>
-</item>
-<item>
-    <title>operator-sdk</title>
-    <link>https://serialt.github.io/posts/2026-05-26-operator-sdk/</link>
-    <pubDate>Tue, 26 May 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2026-05-26-operator-sdk/</guid>
-    <description><![CDATA[一、Operator SDK 介绍 Operator SDK 是由 Red Hat 开源的用于构建 Kubernetes Operator 的开发框架。它提供了工具、库和标准化模式，帮助开发者高效、一致地创建、测试和打包能够]]></description>
-</item>
-<item>
-    <title>TF-dev</title>
-    <link>https://serialt.github.io/posts/2025-09-03-dev-terraform-provider/</link>
-    <pubDate>Thu, 21 May 2026 20:26:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2025-09-03-dev-terraform-provider/</guid>
-    <description><![CDATA[Dev terraform provider 基于新框架tpf开发 开发示例： https://github.com/hashicorp/terraform-provider-scaffolding-framework https://github.com/serialt/terraform-provider-demo https://github.com/serialt/terraform-provider-dnshe 参考示例： https://github.com/hashicorp/terraform-provider-hashicups 一、调试 provider 1、debug terraform # Makefile default: fmt lint install generate build: go build -v ./... install: build go install -v ./... lint: golangci-lint run generate: cd tools; go generate ./... fmt: gofmt -s]]></description>
 </item>
 </channel>
 </rss>

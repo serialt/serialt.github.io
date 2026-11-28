@@ -2,14 +2,22 @@
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
     xmlns:xhtml="http://www.w3.org/1999/xhtml"
     ><url>
-            <loc>https://serialt.github.io/</loc><lastmod>2026-11-08T22:50:01&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/categories/</loc><lastmod>2026-11-08T22:50:01&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/devops/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/redis/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/2026-11-25-redis/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/database/</loc><lastmod>2026-11-25T11:30:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/db/</loc><lastmod>2026-11-25T11:30:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/pg/</loc><lastmod>2026-11-25T11:30:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/postgresql/</loc><lastmod>2026-11-25T11:30:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/2026-11-25-postgresql/</loc><lastmod>2026-11-25T11:30:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/grpc/</loc><lastmod>2026-11-08T22:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/categories/grpc/</loc><lastmod>2026-11-08T22:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2026-11-08-grpc-go/</loc><lastmod>2026-11-08T22:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/categories/grpc-go/</loc><lastmod>2026-11-08T22:50:01&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/posts/</loc><lastmod>2026-11-08T22:50:01&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/tags/</loc><lastmod>2026-11-08T22:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/nats/</loc><lastmod>2026-11-05T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/categories/nats/</loc><lastmod>2026-11-05T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2026-11-05-nats/</loc><lastmod>2026-11-05T21:50:01&#43;08:00</lastmod></url><url>
@@ -36,7 +44,6 @@
             <loc>https://serialt.github.io/tags/kube-operator/</loc><lastmod>2026-05-26T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/operator-sdk/</loc><lastmod>2026-05-26T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2026-05-26-operator-sdk/</loc><lastmod>2026-05-26T21:50:01&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/categories/devops/</loc><lastmod>2026-05-21T20:26:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/terraform-dev/</loc><lastmod>2026-05-21T20:26:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/tf-dev/</loc><lastmod>2026-05-21T20:26:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2025-09-03-dev-terraform-provider/</loc><lastmod>2026-05-21T20:26:27&#43;08:00</lastmod></url><url>
@@ -60,7 +67,6 @@
             <loc>https://serialt.github.io/tags/bufbuild/</loc><lastmod>2026-03-07T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2026-03-07-bufbuild/</loc><lastmod>2026-03-07T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2025-12-17-go-redis/</loc><lastmod>2025-12-17T21:50:01&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/tags/redis/</loc><lastmod>2025-12-17T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2025-12-12-kube-op/</loc><lastmod>2025-12-12T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/kubebuilder/</loc><lastmod>2025-12-12T21:50:01&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/kratos/</loc><lastmod>2025-11-22T21:50:01&#43;08:00</lastmod></url><url>
@@ -137,7 +143,6 @@
             <loc>https://serialt.github.io/tags/oci-image-sync/</loc><lastmod>2024-08-19T20:26:42&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/skopeo/</loc><lastmod>2024-08-19T20:26:42&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/skopeo/</loc><lastmod>2024-08-19T20:26:42&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/posts/2024-08-31-redis/</loc><lastmod>2024-08-11T19:45:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/handbook/</loc><lastmod>2024-08-11T19:39:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2024-08-29-other/</loc><lastmod>2024-08-11T19:39:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/categories/k8s/</loc><lastmod>2024-08-11T19:34:27&#43;08:00</lastmod></url><url>
@@ -155,11 +160,6 @@
             <loc>https://serialt.github.io/posts/2024-08-11-ingress-nginx/</loc><lastmod>2024-08-11T19:27:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/containerd-exit/</loc><lastmod>2024-08-11T19:26:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2024-08-11-containerd-exit/</loc><lastmod>2024-08-11T19:26:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/categories/database/</loc><lastmod>2024-08-11T11:30:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/tags/db/</loc><lastmod>2024-08-11T11:30:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/tags/pg/</loc><lastmod>2024-08-11T11:30:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/tags/postgresql/</loc><lastmod>2024-08-11T11:30:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/posts/2023-11-12-postgresql/</loc><lastmod>2024-08-11T11:30:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/basic/</loc><lastmod>2024-08-11T10:26:09&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2023-11-11-go-basic/</loc><lastmod>2024-08-11T10:26:09&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/categories/go-%E5%9F%BA%E7%A1%80/</loc><lastmod>2024-08-11T10:26:09&#43;08:00</lastmod></url><url>
