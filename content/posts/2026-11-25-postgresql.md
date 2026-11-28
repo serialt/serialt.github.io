@@ -1,6 +1,6 @@
 +++
 title = 'postgresql'
-date = 2024-08-11T11:30:27+08:00
+date = 2026-11-25T11:30:27+08:00
 draft = false
 
 tags = ["pg","postgresql","db"]
@@ -487,3 +487,445 @@ select now() - pg_last_xact_replay_timestamp() AS replication_delay;
 
 
 
+## 四、cloudnative-pg
+
+CloudNativePG（简称 CNPG）是一个开源的 Kubernetes Operator，专门用于管理 PostgreSQL 集群的完整生命周期。它最初由 EDB 创建，后捐赠给 CNCF，并于 2026 年 11 月正式成为 CNCF 孵化项目。项目采用 Apache 2.0 许可证，目标是让 PostgreSQL 在 Kubernetes 上以云原生方式运行，无需依赖外部故障转移工具。
+
+#### 核心架构与设计理念
+
+CNPG 的核心是一个名为 `Cluster` 的自定义资源（CRD），它声明式地描述一个 PostgreSQL 集群：一个主实例负责写入，零个或多个副本实例负责高可用和读扩展。与传统方案不同，CNPG **不使用 StatefulSet** 来管理 PostgreSQL 实例，而是由 Operator 直接管理 Pod 和卷，从而实现对故障转移、滚动更新和自愈的精细控制
+
+每个 PostgreSQL Pod 内运行一个 **Instance Manager** 作为 PID 1，负责管理 PostgreSQL 进程的生命周期、执行主库提升、报告健康状态和复制延迟，并响应 Kubernetes 探针。整个架构没有 Sidecar 容器，保持简洁。
+
+
+
+**主要功能**
+
+- **高可用与自愈**：自动故障转移（基于最新数据的副本提升为主库），失败副本自动重建。1.30 版本引入了基于 Lease 的主库选举机制，进一步收紧切换窗口。
+- **声明式管理**：通过 Kubernetes 清单管理 PostgreSQL 配置、角色、数据库、扩展等。1.30 新增 `DatabaseRole` CRD，支持 GitOps 友好的角色管理，并可自动签发 TLS 客户端证书实现免密认证。
+- **备份与恢复**：通过 CNPG-I 插件架构支持持续物理备份和恢复，包括 WAL 归档、全量备份、时间点恢复（PITR）。社区维护的 Barman Cloud 插件是推荐的对象存储备份方案。
+- **连接池**：内置基于 PgBouncer 的连接池支持。
+- **副本集群**：支持跨多个 Kubernetes 集群的分布式 PostgreSQL 拓扑，适用于混合云和多云场景。
+- **监控**：内置 Prometheus 指标导出器，默认监听 9187 端口。
+
+```
+              Go Backend
+                   |
+                   |
+           pg18-rw:5432
+                   |
+          +--------+--------+
+          |        |        |
+        pg-1     pg-2     pg-3
+        Primary  Replica  Replica
+          |        ^        ^
+          +--------+--------+
+             Streaming
+             Replication
+
+          CloudNativePG
+              Operator
+```
+
+### 安装
+
+```
+helm repo add cnpg https://cloudnative-pg.github.io/charts
+helm repo update
+
+helm upgrade --install cnpg \
+  cnpg/cloudnative-pg \
+  --namespace app \
+  --create-namespace
+  
+  
+kubectl get pods -n app
+
+kubectl get crd clusters.postgresql.cnpg.io
+```
+
+### 创建集群
+
+```bash
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg18
+  namespace: database
+
+spec:
+  instances: 3
+
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+
+  bootstrap:
+    initdb:
+      database: app
+      owner: app
+      secret:
+        name: pg18-superuser
+
+  storage:
+    # k3s
+    # storageClass: local-path
+    # docker desktop
+    # storageClass: hostpath
+    size: 10Gi
+
+  resources:
+    requests:
+      memory: 1Gi
+      cpu: 500m
+    limits:
+      memory: 2Gi
+      cpu: "2"
+
+  postgresql:
+    parameters:
+      max_connections: "200"
+      shared_buffers: "512MB"
+      wal_level: replica
+      max_wal_senders: "10"
+      max_replication_slots: "10"
+
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    # 单节点改成 preferred,否则为required
+    podAntiAffinityType: preferred
+
+#   monitoring:
+#     enablePodMonitor: true
+```
+
+这里有几个重点：
+
+- `instances: 3`：一个主库、两个备库。
+- `affinity`：尽可能将数据库实例分散到不同节点。
+- `storage`：每个实例独立 PVC。
+- `monitoring`：启用 Prometheus PodMonitor。
+
+注意：`PodMonitor` 需要集群已经安装 Prometheus Operator CRD。如果你的 Prometheus 是普通 Prometheus + Alloy 方案，可以先关闭 `enablePodMonitor`，后续再配置 Prometheus 抓取 9187 端口。
+
+
+
+### 连接PG
+
+CloudNativePG 自动创建三个 Service。
+
+主要使用下面三个：
+
+| Service   | 用途         | 语义                                  |
+| --------- | ------------ | ------------------------------------- |
+| `pg18-rw` | 主库读写     | **Read-Write**，始终指向当前主实例    |
+| `pg18-ro` | 备库只读     | **Read-Only**，指向所有健康副本       |
+| `pg18-r`  | 所有可用实例 | **Read**，指向所有可用实例（主+副本） |
+
+```
+pg18-rw.database.svc.cluster.local:5432
+
+dsn := "host=pg18-rw.database.svc.cluster.local " +
+    "user=app " +
+    "password=ChangeMe-StrongPassword " +
+    "dbname=app " +
+    "port=5432 " +
+    "sslmode=require " +
+    "TimeZone=Asia/Shanghai"
+
+db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+if err != nil {
+    panic(err)
+}
+```
+
+### 验证故障切换
+
+查看主库：
+
+```
+kubectl get pods -n database -o wide
+
+kubectl get cluster pg18 -n database
+```
+
+使用 CNPG 插件查看集群：
+
+```bash
+https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v1.30.2/kubectl-cnpg_1.30.2_darwin_arm64.tar.gz
+
+
+kubectl cnpg status pg18 -n database
+Instances status
+Name    Current LSN  Replication role  Status  QoS        Manager Version  Node
+----    -----------  ----------------  ------  ---        ---------------  ----
+pg18-2  0/9004728    Primary           OK      Burstable  1.30.2           docker-desktop
+pg18-1  0/9004728    Standby (async)   OK      Burstable  1.30.2           docker-desktop
+pg18-3  0/9004728    Standby (async)   OK      Burstable  1.30.2           docker-desktop
+```
+
+```
+# 模拟主库故障
+kubectl delete pod pg18-1 -n database
+
+注意：实际主库 Pod 名称以 kubectl get pods 为准。
+kubectl get pods -n database -w
+
+# CNPG 会检测主库故障，并根据集群状态选择合适的副本提升为主库,应用不需要修改连接地址。
+pg18-rw.database.svc.cluster.local:5432
+
+```
+
+### 数据备份
+
+CloudNativePG + Barman Cloud Plugin + S3 / MinIO / OBS
+
+实现：
+
+- 定时全量备份。
+- WAL 持续归档。
+- 时间点恢复（PITR）。
+- 异地备份。
+
+```
+helm upgrade --install plugin-barman-cloud \
+  cnpg/plugin-barman-cloud \
+  --namespace app
+```
+
+配置对象存储
+
+```bash
+postgresql/
+├── namespace.yaml
+├── secret.yaml
+├── cluster.yaml
+├── pooler.yaml
+└── backup/
+    ├── objectstore.yaml
+    └── scheduled-backup.yaml
+    
+# backup/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pg18-s3-credentials
+  namespace: database
+type: Opaque
+stringData:
+  ACCESS_KEY_ID: "YOUR_ACCESS_KEY"
+  ACCESS_SECRET_KEY: "YOUR_SECRET_KEY"
+  
+  
+# backup/objectstore.yaml  
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: pg18-backup
+  namespace: database
+
+spec:
+  configuration:
+    # S3 Bucket 和备份目录
+    destinationPath: s3://postgres-backup/pg18
+
+    # S3 兼容存储地址
+    endpointURL: https://s3.example.com
+
+    s3Credentials:
+      accessKeyId:
+        name: pg18-s3-credentials
+        key: ACCESS_KEY_ID
+
+      secretAccessKey:
+        name: pg18-s3-credentials
+        key: ACCESS_SECRET_KEY
+
+    # WAL 归档压缩
+    wal:
+      compression: gzip
+
+    # 全量备份压缩
+    data:
+      compression: gzip
+
+  # 保留最近 30 天的备份
+  retentionPolicy: "30d"
+```
+
+在现有 `cluster.yaml` 的 `spec` 下增加：
+
+```
+imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+```
+
+**配置自动定时备份**
+
+```yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: pg18-daily-backup
+  namespace: database
+
+spec:
+  # 每天凌晨 2 点
+  schedule: "0 0 2 * * *"
+
+  backupOwnerReference: self
+
+  cluster:
+    name: pg18
+
+  method: plugin
+
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+```
+
+部署
+
+```bash
+# 1. 创建凭据
+kubectl apply -f backup/secret.yaml
+
+# 2. 创建对象存储
+kubectl apply -f backup/objectstore.yaml
+
+# 3. 启用 PostgreSQL WAL 归档
+kubectl apply -f cluster.yaml
+
+# 4. 创建自动备份计划
+kubectl apply -f backup/scheduled-backup.yaml
+```
+
+手动备份
+
+```bash
+kubectl cnpg backup pg18 \
+  -n database \
+  --method=plugin \
+  --plugin-name=barman-cloud.cloudnative-pg.io
+  
+kubectl get backup -n database -w  
+```
+
+
+
+### 恢复数据库
+
+Barman Cloud Plugin 支持两种恢复方式：
+
+1. 完整恢复：恢复最近一次可用的基础备份。
+2. PITR：恢复到指定时间点。
+
+注意，恢复操作不是直接覆盖现有数据库，而是创建一个新的 PostgreSQL Cluster，再从对象存储恢复数据并重放 WAL。
+
+```yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg18-restore
+  namespace: database
+
+spec:
+  instances: 3
+
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+
+  bootstrap:
+    recovery:
+      source: pg18-backup
+
+  externalClusters:
+    - name: pg18-backup
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: pg18-backup
+          serverName: pg18
+
+  storage:
+    size: 50Gi
+```
+
+这是完整恢复的基础示例。PITR 还需要在 `bootstrap.recovery` 中配置 `recoveryTarget.targetTime`。
+
+
+
+### 配置连接池
+
+```yaml
+
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: pg18-pooler-rw
+  namespace: database
+
+spec:
+  cluster:
+    name: pg18
+
+  instances: 2
+
+  type: rw
+
+  pgbouncer:
+    poolMode: transaction
+
+    parameters:
+      # 客户端最大连接数（每个 Pod）
+      max_client_conn: "500"
+
+      # 每个用户/数据库池的默认服务端连接数
+      default_pool_size: "20"
+
+      # 每个池的最小服务端连接数
+      min_pool_size: "5"
+
+      # 额外预留连接
+      reserve_pool_size: "5"
+      reserve_pool_timeout: "3"
+
+      # 单数据库服务端连接上限
+      max_db_connections: "100"
+
+      # 超时设置
+      server_idle_timeout: "600"
+      client_idle_timeout: "600"
+      query_wait_timeout: "120"
+
+      # 统计信息刷新间隔
+      stats_period: "60"
+
+  template:
+    metadata:
+      labels:
+        app: pg18-pooler
+    spec:
+      containers:
+        - name: pgbouncer
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: pg18-pooler
+
+```
+
+这里有两个重要概念：
+
+- `max_client_conn`：每个 PgBouncer Pod 能接受的客户端连接数。
+- `default_pool_size`：每个用户/数据库连接池允许建立的默认 PostgreSQL 后端连接数。
