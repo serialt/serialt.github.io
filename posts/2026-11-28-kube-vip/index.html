@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noodp" />
+        <title>kube-vip - Blog</title><meta name="Description" content="This is my cool site"><meta property="og:title" content="kube-vip" />
+<meta property="og:description" content="Kube-vip 在 kube-vip 出现之前，Kubernetes 集群的高可用方案依赖 Haproxy 加 Keepalive、Nginx 或者 sealos 推出的基于 IPVS 技术的 LVScare 等实现，LB方案用 Met" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://serialt.github.io/posts/2026-11-28-kube-vip/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-11-28T20:46:27+08:00" />
+<meta property="article:modified_time" content="2026-11-28T20:46:27+08:00" /><meta property="og:site_name" content="Log" />
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="kube-vip"/>
+<meta name="twitter:description" content="Kube-vip 在 kube-vip 出现之前，Kubernetes 集群的高可用方案依赖 Haproxy 加 Keepalive、Nginx 或者 sealos 推出的基于 IPVS 技术的 LVScare 等实现，LB方案用 Met"/>
+<meta name="application-name" content="My cool site">
+<meta name="apple-mobile-web-app-title" content="My cool site"><meta name="theme-color" content="#ffffff"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2026-11-28-kube-vip/" /><link rel="prev" href="https://serialt.github.io/posts/2026-11-28-kube-cni/" /><link rel="next" href="https://serialt.github.io/posts/2026-11-29-istio/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"></noscript><link rel="preload" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></noscript><script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "BlogPosting",
+        "headline": "kube-vip",
+        "inLanguage": "zh-CN",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https:\/\/serialt.github.io\/posts\/2026-11-28-kube-vip\/"
+        },"genre": "posts","keywords": "kube-vip","wordcount":  3579 ,
+        "url": "https:\/\/serialt.github.io\/posts\/2026-11-28-kube-vip\/","datePublished": "2026-11-28T20:46:27+08:00","dateModified": "2026-11-28T20:46:27+08:00","publisher": {
+            "@type": "Organization",
+            "name": ""},"author": {
+                "@type": "Person",
+                "name": "serialt"
+            },"description": ""
+    }
+    </script></head>
+    <body data-header-desktop="fixed" data-header-mobile="auto"><script type="text/javascript">(window.localStorage && localStorage.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('theme', 'dark');</script>
+
+        <div id="mask"></div><div class="wrapper"><header class="desktop" id="header-desktop">
+    <div class="header-wrapper">
+        <div class="header-title">
+            <a href="/" title="Blog">记录</a>
+        </div>
+        <div class="menu">
+            <div class="menu-inner"><a class="menu-item" href="/posts/"> 文章 </a><a class="menu-item" href="/tags/"> 标签 </a><a class="menu-item" href="/categories/"> 分类 </a><span class="menu-item delimiter"></span><span class="menu-item search" id="search-desktop">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-desktop">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-desktop">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </span><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                    <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+                </a></div>
+        </div>
+    </div>
+</header><header class="mobile" id="header-mobile">
+    <div class="header-container">
+        <div class="header-wrapper">
+            <div class="header-title">
+                <a href="/" title="Blog">记录</a>
+            </div>
+            <div class="menu-toggle" id="menu-toggle-mobile">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="menu" id="menu-mobile"><div class="search-wrapper">
+                    <div class="search mobile" id="search-mobile">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-mobile">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-mobile">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+                        Cancel
+                    </a>
+                </div><a class="menu-item" href="/posts/" title="">文章</a><a class="menu-item" href="/tags/" title="">标签</a><a class="menu-item" href="/categories/" title="">分类</a><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+            </a></div>
+    </div>
+</header><div class="search-dropdown desktop">
+        <div id="search-dropdown-desktop"></div>
+    </div>
+    <div class="search-dropdown mobile">
+        <div id="search-dropdown-mobile"></div>
+    </div><main class="main">
+                <div class="container"><div class="toc" id="toc-auto">
+            <h2 class="toc-title">Contents</h2>
+            <div class="toc-content" id="toc-content-auto"></div>
+        </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">kube-vip</h1><div class="post-meta">
+            <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/kube-vip/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>kube-vip</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-11-28">2026-11-28</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;3579 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;8 minutes&nbsp;</div>
+        </div><div class="details toc" id="toc-static"  data-kept="">
+                <div class="details-summary toc-title">
+                    <span>Contents</span>
+                    <span><i class="details-icon fas fa-angle-right" aria-hidden="true"></i></span>
+                </div>
+                <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ul>
+    <li><a href="#kube-vip">Kube-vip</a>
+      <ul>
+        <li><a href="#一介绍">一、介绍</a></li>
+        <li><a href="#二部署">二、部署</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav></div>
+            </div><div class="content" id="content"><h2 id="kube-vip">Kube-vip</h2>
+<p>在 kube-vip 出现之前，Kubernetes 集群的高可用方案依赖 Haproxy 加 <a href="https://zhida.zhihu.com/search?content_id=287668444&amp;content_type=Article&amp;match_order=1&amp;q=Keepalive&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYwNDU1MzYsInEiOiJLZWVwYWxpdmUiLCJ6aGlkYV9zb3VyY2UiOiJlbnRpdHkiLCJjb250ZW50X2lkIjoyODc2Njg0NDQsImNvbnRlbnRfdHlwZSI6IkFydGljbGUiLCJtYXRjaF9vcmRlciI6MSwiemRfdG9rZW4iOm51bGx9.d4AWp-dYrMwmeDEutTgQjc_tybST2XITcfYNr7A61MI&amp;zhida_source=entity" target="_blank" rel="noopener noreffer ">Keepalive</a>、Nginx 或者 sealos 推出的基于 <a href="https://zhida.zhihu.com/search?content_id=287668444&amp;content_type=Article&amp;match_order=1&amp;q=IPVS&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYwNDU1MzYsInEiOiJJUFZTIiwiemhpZGFfc291cmNlIjoiZW50aXR5IiwiY29udGVudF9pZCI6Mjg3NjY4NDQ0LCJjb250ZW50X3R5cGUiOiJBcnRpY2xlIiwibWF0Y2hfb3JkZXIiOjEsInpkX3Rva2VuIjpudWxsfQ.lWKk7CBSAbebgP1Z4iMxD8vBeePy82HYZPATQRqKRyc&amp;zhida_source=entity" target="_blank" rel="noopener noreffer ">IPVS</a> 技术的 <a href="https://zhida.zhihu.com/search?content_id=287668444&amp;content_type=Article&amp;match_order=1&amp;q=LVScare&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYwNDU1MzYsInEiOiJMVlNjYXJlIiwiemhpZGFfc291cmNlIjoiZW50aXR5IiwiY29udGVudF9pZCI6Mjg3NjY4NDQ0LCJjb250ZW50X3R5cGUiOiJBcnRpY2xlIiwibWF0Y2hfb3JkZXIiOjEsInpkX3Rva2VuIjpudWxsfQ.rY8ROyiaj-3-vtf4ErLf2-c5Xv8h3lKqNpk5UzAm4Qk&amp;zhida_source=entity" target="_blank" rel="noopener noreffer ">LVScare</a> 等实现，LB方案用 MetalLB，但这些方案与云原生的融合程度有限。kube-vip 作为 LF Projects 组织研发的轻量级多架构组件，不仅支持 IPv4 和 <a href="https://zhida.zhihu.com/search?content_id=287668444&amp;content_type=Article&amp;match_order=1&amp;q=IPv6&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYwNDU1MzYsInEiOiJJUHY2IiwiemhpZGFfc291cmNlIjoiZW50aXR5IiwiY29udGVudF9pZCI6Mjg3NjY4NDQ0LCJjb250ZW50X3R5cGUiOiJBcnRpY2xlIiwibWF0Y2hfb3JkZXIiOjEsInpkX3Rva2VuIjpudWxsfQ.Y6osEASzw_zsR5ntGxxK2U6pMY5x5h7KP4ztwO9at6s&amp;zhida_source=entity" target="_blank" rel="noopener noreffer ">IPv6</a> 双栈，还能在控制平面节点或普通节点上运行，通过 ARP、<a href="https://zhida.zhihu.com/search?content_id=287668444&amp;content_type=Article&amp;match_order=1&amp;q=BGP&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYwNDU1MzYsInEiOiJCR1AiLCJ6aGlkYV9zb3VyY2UiOiJlbnRpdHkiLCJjb250ZW50X2lkIjoyODc2Njg0NDQsImNvbnRlbnRfdHlwZSI6IkFydGljbGUiLCJtYXRjaF9vcmRlciI6MSwiemRfdG9rZW4iOm51bGx9.29zbaW9D_V-Ao5XJKhxfadhhCfXXlO_hBsMvzKVswNU&amp;zhida_source=entity" target="_blank" rel="noopener noreffer ">BGP</a>、路由表和 <a href="https://zhida.zhihu.com/search?content_id=287668444&amp;content_type=Article&amp;match_order=1&amp;q=WireGuard&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYwNDU1MzYsInEiOiJXaXJlR3VhcmQiLCJ6aGlkYV9zb3VyY2UiOiJlbnRpdHkiLCJjb250ZW50X2lkIjoyODc2Njg0NDQsImNvbnRlbnRfdHlwZSI6IkFydGljbGUiLCJtYXRjaF9vcmRlciI6MSwiemRfdG9rZW4iOm51bGx9.j_Bd2hoF4p9nqQYThFzeIqknC6tFEqpaghfgJrbdTmE&amp;zhida_source=entity" target="_blank" rel="noopener noreffer ">WireGuard</a> 等多种机制对外暴露虚拟 IP，真正实现了为 Kubernetes 控制平面提供高可用性和 LoadBalancer 类型 Service 的 VIP 负载均衡能力。这一组件的出现填补了 K8S 集群需要统一 API Server 入口访问的空白，同时解决了多 Master 集群中各节点各自拥 IP 而外部客户端需要统一管理入口的问题，使其既能做控制平面 VIP 高可用也能提供 Service LoadBalancer，覆盖二层广播三层路由路由表引流和覆盖网络四类典型场景。</p>
+<p><img
+        class="lazyload"
+        src="/svg/loading.min.svg"
+        data-src="images/v2-ac3723b0210244954e03ea061a805299_1440w.jpg"
+        data-srcset="images/v2-ac3723b0210244954e03ea061a805299_1440w.jpg, images/v2-ac3723b0210244954e03ea061a805299_1440w.jpg 1.5x, images/v2-ac3723b0210244954e03ea061a805299_1440w.jpg 2x"
+        data-sizes="auto"
+        alt="images/v2-ac3723b0210244954e03ea061a805299_1440w.jpg"
+        title="img" /></p>
+<h3 id="一介绍">一、介绍</h3>
+<p>在 kube-vip 出现之前，多数集群都使用 Haproxy+Keepalive，Nginx 作为实现 K8S 集群高可用方案，亦或是 sealos 推出 LVscare 基于 IPVS 技术的轻量级负载均衡。</p>
+<p>kube-vip 是一个为 Kubernetes 提供控制平面高可用和 LoadBalancer 类型 Service 的 VIP（虚拟 IP）负载均衡的组件。它支持 IPv4/IPv6，可以在控制平面节点或普通节点上运行，通过 ARP、BGP、路由表、WireGuard 等不同机制对外暴露 VIP。</p>
+<p>kube-vip 强调轻量级、多架构：所有组件都面向 Linux，支持 x86、<a href="https://zhida.zhihu.com/search?content_id=287668444&amp;content_type=Article&amp;match_order=1&amp;q=armv7&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYwNDU1MzYsInEiOiJhcm12NyIsInpoaWRhX3NvdXJjZSI6ImVudGl0eSIsImNvbnRlbnRfaWQiOjI4NzY2ODQ0NCwiY29udGVudF90eXBlIjoiQXJ0aWNsZSIsIm1hdGNoX29yZGVyIjoxLCJ6ZF90b2tlbiI6bnVsbH0.5_OcmTt4VH_-G5cqXbmTckPwWjf2O1I4xsiaGwBq9MQ&amp;zhida_source=entity" target="_blank" rel="noopener noreffer ">armv7</a>、arm、armhv、fppc64le 等架构，因此适用于裸金属、虚拟化和边缘场景（如树莓派、小型 ARM SoC）。</p>
+<p><strong>为什么需要kube-vip</strong></p>
+<p>在多 Master 集群中，每个 Master 都有自己的 IP。但 kubectl、<a href="https://zhida.zhihu.com/search?content_id=287668444&amp;content_type=Article&amp;match_order=1&amp;q=kubelet&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYwNDU1MzYsInEiOiJrdWJlbGV0IiwiemhpZGFfc291cmNlIjoiZW50aXR5IiwiY29udGVudF9pZCI6Mjg3NjY4NDQ0LCJjb250ZW50X3R5cGUiOiJBcnRpY2xlIiwibWF0Y2hfb3JkZXIiOjEsInpkX3Rva2VuIjpudWxsfQ.-yZPXzpR0EKNGgo9-NtzCXOQHwOn0lXdCQTmYB4LYJ4&amp;zhida_source=entity" target="_blank" rel="noopener noreffer ">kubelet</a> 和外部客户端需要一个统一的入口来访问 API Server，kube-vip 通过 VIP 实现了这个统一入口，此外，LB也需要暴露ip提供集群内服务访问。</p>
+<p>kube-vip覆盖了<strong>二层广播、三层路由、路由表引流和覆盖网络</strong>四类典型场景，既能做控制平面 VIP 高可用，也能做 Service LoadBalancer。</p>
+<p>主要解决两个问题：</p>
+<ul>
+<li>1）Control Plane HA：多个 Kubernetes API Server 共用一个 VIP。</li>
+<li>2）Service LoadBalancer：为 Kubernetes Service 分配外部 IP，使集群外部能够访问 Service。</li>
+</ul>
+<h4 id="kube-vip-四种模式">kube-vip 四种模式</h4>
+<p>1）ARP 模式（二层）</p>
+<p>特点：适用于同一二层网络内，通过 ARP 广播宣告 VIP 所在节点。</p>
+<p>2）BGP 模式（三层）</p>
+<p>特点：适用于三层路由环境，通过 BGP 向路由器宣告 VIP，实现多节点负载均衡和故障切换。</p>
+<p>3）Routing Table 模式（路由表）</p>
+<p>特点：通过管理节点路由表来引导流量，适合需要 ECMP 等路由能力的场景。</p>
+<p>4）WireGuard 模式</p>
+<p>WireGuard 模式允许 Kubernetes Service 通过WireGuard 接口（wg0）进行通告。主要用例之一是：跨多个集群的分布式服务可以把各自通告的服务集中到一个由 WireGuard 控制的中心网络上。</p>
+<p>特点：适合多集群、分布式服务的统一服务暴露与集中管理。</p>
+<h4 id="架构原理">架构原理</h4>
+<p>Kube-VIP 项目旨在为底层网络服务提供高可用性的网络端点和负载均衡功能。该项目最初旨在为 Kubernetes 提供弹性控制平面，但后来扩展到在 Kubernetes 集群内为服务资源提供相同功能。</p>
+<p><strong>核心技术与机制</strong></p>
+<p>1）集群(cluster)：kube-vip 构建多节点/多 Pod 集群来实现高可用，使用 ARP / Layer 2 时会采用 leader election，ARP（二层）模式：选举一个 leader，由 leader 继承 VIP，并成为集群内负载均衡的 leader。</p>
+<p>2）虚拟 IP（Virtual IP）：leader 承担 VIP，并将其绑定到配置中声明的接口。leader 变更时，会先撤离 VIP；故障场景下，VIP 由下一个选出的 leader 直接接管。VIP 迁移后，使用该 VIP 的主机会保留旧的 VIP-to-MAC 映射，直到旧 ARP 条目过期（通常约 30 秒）并获取新映射可通过启用 Gratuitous ARP（免费 ARP）广播来改善这一点。</p>
+<p>3）ARP（免费 ARP）：kube-vip 可选配置免费 ARP 广播，通常能立即通知本地所有主机 VIP-to-MAC 映射已变化。文中示例显示，故障切换通常在几秒内完成，因为 ARP 广播被接收。</p>
+<p>4）负责均衡（Load Balancing）：</p>
+<p>kube-vip 与 MetalLB 对比</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>kube-vip</th>
+<th>MetalLB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API Server VIP</td>
+<td>支持</td>
+<td>不负责</td>
+</tr>
+<tr>
+<td>Service LoadBalancer</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>ARP / L2</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>IP 地址池</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>每个 Service 独立选主</td>
+<td>支持</td>
+<td>采用自身分配与宣告机制</td>
+</tr>
+<tr>
+<td>IPVS API 负载均衡</td>
+<td>支持</td>
+<td>不负责</td>
+</tr>
+<tr>
+<td>Cloud Provider</td>
+<td>有独立组件</td>
+<td>不提供同类组件</td>
+</tr>
+<tr>
+<td>典型定位</td>
+<td>控制平面和 Service 网络</td>
+<td>Service 网络</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">方案 A：只使用 kube-vip
+</span></span><span class="line"><span class="cl">适合希望减少组件数量的环境。
+</span></span><span class="line"><span class="cl">Kubernetes
+</span></span><span class="line"><span class="cl">    <span class="p">|</span>
+</span></span><span class="line"><span class="cl">    +-- kube-vip
+</span></span><span class="line"><span class="cl">          <span class="p">|</span>
+</span></span><span class="line"><span class="cl">          +-- Control Plane VIP
+</span></span><span class="line"><span class="cl">          <span class="p">|</span>
+</span></span><span class="line"><span class="cl">          +-- Service LoadBalancer
+</span></span><span class="line"><span class="cl">          <span class="p">|</span>
+</span></span><span class="line"><span class="cl">          +-- IP Address Pool
+</span></span><span class="line"><span class="cl">          
+</span></span><span class="line"><span class="cl">方案 B：kube-vip + MetalLB
+</span></span><span class="line"><span class="cl">适合希望将控制平面高可用和业务 Service 网络分开管理的环境。
+</span></span><span class="line"><span class="cl">Kubernetes
+</span></span><span class="line"><span class="cl">    <span class="p">|</span>
+</span></span><span class="line"><span class="cl">    +-- kube-vip
+</span></span><span class="line"><span class="cl">    <span class="p">|</span>     <span class="p">|</span>
+</span></span><span class="line"><span class="cl">    <span class="p">|</span>     +-- Control Plane VIP
+</span></span><span class="line"><span class="cl">    <span class="p">|</span>
+</span></span><span class="line"><span class="cl">    +-- MetalLB
+</span></span><span class="line"><span class="cl">          <span class="p">|</span>
+</span></span><span class="line"><span class="cl">          +-- Service LoadBalancer
+</span></span><span class="line"><span class="cl">          +-- IP Address Pool
+</span></span><span class="line"><span class="cl">          +-- L2 / BGP
+</span></span></code></pre></div><p><strong>控制平面异常漂移流程</strong></p>
+<ul>
+<li>1）所有 Master 节点运行 kube-vip Pod</li>
+<li>2）kube-vip 使用 Kubernetes Lease 进行 Leader Election。</li>
+<li>3）Leader 将 VIP 绑定到自己的网卡，发送 Gratuitous ARP。</li>
+<li>4）网络设备更新 VIP 对应的 MAC 地址。</li>
+<li>5）客户端通过 VIP 访问 API Server。</li>
+<li>6）其他 Master 作为 Backup 等待接管，Leader 故障时，其他节点重新选举。</li>
+<li>7）Leader 故障时，新 Leader 接管 VIP 并发送 ARP，VIP 在 3-5 秒内漂移到 Backup</li>
+</ul>
+<h3 id="二部署">二、部署</h3>
+<p>kube-vip 有两种常见部署方式。</p>
+<table>
+<thead>
+<tr>
+<th>部署方式</th>
+<th>适用环境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static Pod</td>
+<td>kubeadm 控制平面高可用</td>
+</tr>
+<tr>
+<td>DaemonSet</td>
+<td>已经运行的 Kubernetes / k3s 集群</td>
+</tr>
+</tbody>
+</table>
+<p><strong>高可用原理</strong></p>
+<h4 id="1kubeadmstatic-pod">1、kubeadm：Static Pod</h4>
+<p>kubelet 会自动读取：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">/etc/kubernetes/manifests/
+</span></span></code></pre></div><p>因此 kube-vip 可以在 Kubernetes API Server 尚未正常运行时启动。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">KVVERSION</span><span class="o">=</span>v1.2.4
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">curl -Lo kube-vip <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  https://github.com/kube-vip/kube-vip/releases/download/<span class="si">${</span><span class="nv">KVVERSION</span><span class="si">}</span>/kube-vip-linux-amd64
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">chmod +x kube-vip
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">sudo mv kube-vip /usr/local/bin/
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">VIP</span><span class="o">=</span>192.168.10.10
+</span></span><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">INTERFACE</span><span class="o">=</span>eth0
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 生成 Static Pod：</span>
+</span></span><span class="line"><span class="cl">sudo kube-vip manifest pod <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --interface <span class="si">${</span><span class="nv">INTERFACE</span><span class="si">}</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --address <span class="si">${</span><span class="nv">VIP</span><span class="si">}</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --controlplane <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --arp <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --leaderElection <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --taint <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  <span class="p">|</span> sudo tee /etc/kubernetes/manifests/kube-vip.yaml
+</span></span></code></pre></div><p>这里使用：</p>
+<ul>
+<li><code>--controlplane</code>：开启控制平面 VIP。</li>
+<li><code>--arp</code>：使用 ARP 模式。</li>
+<li><code>--leaderElection</code>：开启 Leader 选举。</li>
+<li><code>--taint</code>：允许在控制平面节点上运行。</li>
+</ul>
+<p>多控制平面节点需要将相同配置的 kube-vip Manifest 放在每个控制平面节点的 Static Pod 目录。</p>
+<p>注意：生产环境建议使用固定版本镜像，并检查生成的 YAML 中的镜像版本。</p>
+<h4 id="2daemonset">2、DaemonSet</h4>
+<p>对于已经部署完成的 k8s/k3s 集群，通常使用 DaemonSet 方式</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 首先准备 RBAC：</span>
+</span></span><span class="line"><span class="cl">kubectl apply -f <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  https://kube-vip.io/manifests/rbac.yaml
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 创建 kube-vip 配置：</span>
+</span></span><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">VIP</span><span class="o">=</span>192.168.10.10
+</span></span><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">INTERFACE</span><span class="o">=</span>eth0
+</span></span><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">KVVERSION</span><span class="o">=</span>v1.2.4
+</span></span><span class="line"><span class="cl">crictl pull ghcr.io/kube-vip/kube-vip:<span class="si">${</span><span class="nv">KVVERSION</span><span class="si">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 生成 DaemonSet YAML：</span>
+</span></span><span class="line"><span class="cl">kube-vip manifest daemonset <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --interface <span class="si">${</span><span class="nv">INTERFACE</span><span class="si">}</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --address <span class="si">${</span><span class="nv">VIP</span><span class="si">}</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --inCluster <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --taint <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --controlplane <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --arp <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --leaderElection <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  <span class="p">|</span> kubectl apply -f -
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查： </span>
+</span></span><span class="line"><span class="cl">kubectl get pods -n kube-system -o wide <span class="p">|</span> grep kube-vip
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看日志：</span>
+</span></span><span class="line"><span class="cl">kubectl logs -n kube-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -l app.kubernetes.io/name<span class="o">=</span>kube-vip <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --all-containers<span class="o">=</span><span class="nb">true</span>
+</span></span></code></pre></div><p>注意</p>
+<p>这里是给已经具备可用 API Server 的集群安装 DaemonSet 的方式，不适用于从零引导一个尚未建立 API Server 的集群。</p>
+<h4 id="3loadbalancer-l2">3、LoadBalancer (L2)</h4>
+<p>如果希望 kube-vip 不仅管理 API VIP，还能给业务 Service 分配外部 IP，需要额外部署 kube-vip Cloud Provider。</p>
+<p>这里有两个独立组件：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>kube-vip</td>
+<td>负责 VIP 宣告、ARP/BGP、Service 流量接收</td>
+</tr>
+<tr>
+<td>kube-vip-cloud-provider</td>
+<td>负责给 LoadBalancer Service 分配 IP</td>
+</tr>
+</tbody>
+</table>
+<p>两者不要混淆：只安装 kube-vip，并不代表 Kubernetes 已经能够自动分配 LoadBalancer IP。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 官方提供 Kubernetes Manifest：</span>
+</span></span><span class="line"><span class="cl">kubectl apply -f <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  https://raw.githubusercontent.com/kube-vip/kube-vip-cloud-provider/main/manifest/kube-vip-cloud-controller.yaml
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查：</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># 生产环境建议固定 Cloud Provider 版本，不要直接依赖 main 分支的动态 Manifest。</span>
+</span></span><span class="line"><span class="cl">kubectl get pods -n kube-system <span class="p">|</span> grep kube-vip
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 配置IP地址池，创建 ConfigMap：</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># kubevip-config.yaml  </span>
+</span></span><span class="line"><span class="cl">apiVersion: v1
+</span></span><span class="line"><span class="cl">kind: ConfigMap
+</span></span><span class="line"><span class="cl">metadata:
+</span></span><span class="line"><span class="cl">  name: kubevip
+</span></span><span class="line"><span class="cl">  namespace: kube-system
+</span></span><span class="line"><span class="cl">data:
+</span></span><span class="line"><span class="cl">  cidr-global: 192.168.10.200/29
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl">kubectl apply -f kubevip-config.yaml  
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 如果想指定 IP 范围，也可以使用，不要同时配置重叠的 CIDR 和 IP Range。：</span>
+</span></span><span class="line"><span class="cl">apiVersion: v1
+</span></span><span class="line"><span class="cl">kind: ConfigMap
+</span></span><span class="line"><span class="cl">metadata:
+</span></span><span class="line"><span class="cl">  name: kubevip
+</span></span><span class="line"><span class="cl">  namespace: kube-system
+</span></span><span class="line"><span class="cl">data:
+</span></span><span class="line"><span class="cl">  range-global: 192.168.10.200-192.168.10.220
+</span></span></code></pre></div><p>创建 LoadBalancer Service</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># nginx.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">apps/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Deployment</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">default</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">template</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">labels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.27</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Service</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">default</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">LoadBalancer</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">http</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">targetPort</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">kubectl apply -f nginx.yaml
+</span></span><span class="line"><span class="cl">kubectl get svc nginx
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 预期结果：</span>
+</span></span><span class="line"><span class="cl">NAME    TYPE           CLUSTER-IP      EXTERNAL-IP
+</span></span><span class="line"><span class="cl">nginx   LoadBalancer   10.43.100.10   192.168.10.200
+</span></span></code></pre></div><p>Cloud Provider 负责分配 IP，kube-vip 负责宣告这个 IP。具体 Service 是否能正常对外访问，还取决于 kube-vip 的 Service 配置、节点网络以及 CNI/kube-proxy 的转发路径</p>
+<p><strong>指定固定 IP</strong></p>
+<p>有些业务需要固定的外部 IP，例如：</p>
+<ul>
+<li>Traefik</li>
+<li>Nginx Ingress</li>
+<li>内部 API Gateway</li>
+<li>GitLab</li>
+<li>Harbor</li>
+</ul>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># 可以在 Service 上指定：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Service</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">annotations</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">kube-vip.io/loadbalancerIPs</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.210</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">LoadBalancer</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">targetPort</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># 也可以使用：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">LoadBalancer</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">loadBalancerIP</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.210</span><span class="w">
+</span></span></span></code></pre></div><p>新版本 kube-vip 推荐使用 <code>kube-vip.io/loadbalancerIPs</code> 注解；<code>spec.loadBalancerIP</code> 在 Kubernetes API 中已经被标记为弃用。</p>
+<p>注意：固定 IP 必须属于 Cloud Provider 配置的可分配地址范围，且必须避免重复分配。</p>
+<p><strong>配置 Namespace 独立 IP 池</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># 如果希望不同 Namespace 使用不同地址池，可以配置：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">ConfigMap</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">kubevip</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">kube-system</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">data</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">cidr-global</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.200</span><span class="l">/29</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">cidr-development</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.210</span><span class="l">/29</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">cidr-production</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.220</span><span class="l">/29</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># 对应 Namespace：  </span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Namespace</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">development</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">labels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">kube-vip.io/namespace</span><span class="p">:</span><span class="w"> </span><span class="l">development</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Namespace</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">labels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">kube-vip.io/namespace</span><span class="p">:</span><span class="w"> </span><span class="l">production</span><span class="w">
+</span></span></span></code></pre></div><h4 id="4loadbalancer-bgp">4、LoadBalancer (BGP)</h4>
+<p>如果集群部署在具备三层路由能力的机房，可以考虑 BGP。ARP 模式的特点是一个 VIP 由一个 Leader 节点宣告，而 BGP 可以让多个节点同时宣告路由。</p>
+<pre tabindex="0"><code>              Router
+            AS 65000
+                |
+       +--------+--------+
+       |        |        |
+    k3s-01   k3s-02   k3s-03
+    AS65001  AS65001  AS65001
+       |        |        |
+       +--------+--------+
+          Kubernetes
+</code></pre><table>
+<thead>
+<tr>
+<th>设备</th>
+<th>地址</th>
+<th>AS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router</td>
+<td>192.168.10.1</td>
+<td>65000</td>
+</tr>
+<tr>
+<td>k3s-01</td>
+<td>192.168.10.11</td>
+<td>65001</td>
+</tr>
+<tr>
+<td>k3s-02</td>
+<td>192.168.10.12</td>
+<td>65001</td>
+</tr>
+<tr>
+<td>k3s-03</td>
+<td>192.168.10.13</td>
+<td>65001</td>
+</tr>
+</tbody>
+</table>
+<p>生成 BGP 配置：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">kube-vip manifest daemonset <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --interface eth0 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --address 192.168.10.10 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --inCluster <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --controlplane <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bgp <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --localAS <span class="m">65001</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bgpRouterID 192.168.10.11 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --bgppeers 192.168.10.1:65000::false
+</span></span></code></pre></div><p>这是配置生成示例。实际生产环境需要为每个节点配置唯一的 BGP Router ID，并根据路由器的邻居配置、认证、ASN 和路由策略调整参数。</p>
+<p>BGP 的优点：</p>
+<ul>
+<li>可以多节点宣告路由。</li>
+<li>可以使用 ECMP。</li>
+<li>可以将 Kubernetes 服务 IP 发布到三层网络。</li>
+<li>适合较大规模的集群网络。</li>
+</ul>
+<p>但要注意：多节点宣告不代表自动实现应用层会话负载均衡。是否实现流量分担，取决于上游路由器的 ECMP、转发策略和后端服务转发机制。</p>
+<h4 id="5生产环境配置建议">5、生产环境配置建议</h4>
+<p>如果使用 kube-vip 部署 k8s/k3s，建议把控制平面高可用和 Service LoadBalancer 分开考虑。</p>
+<p>三个 Server 节点都需要配置相同的集群入口 VIP：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># /etc/rancher/k3s/config.yaml</span>
+</span></span><span class="line"><span class="cl">tls-san:
+</span></span><span class="line"><span class="cl">  - 192.168.10.10
+</span></span><span class="line"><span class="cl">  - k3s-api.example.com
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">write-kubeconfig-mode: <span class="s2">&#34;0644&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 启动参数还需要保证所有 Server 节点加入同一个集群，并正确配置 etcd 或外部数据库高可用。</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 客户端统一使用：</span>
+</span></span><span class="line"><span class="cl">clusters:
+</span></span><span class="line"><span class="cl">  - cluster:
+</span></span><span class="line"><span class="cl">      server: https://192.168.10.10:6443
+</span></span></code></pre></div><p>注意：</p>
+<ul>
+<li><code>tls-san</code> 解决的是 API Server 证书包含 VIP 的问题。</li>
+<li>kube-vip 负责 VIP 漂移。</li>
+<li>k3s Server / etcd 负责控制平面数据和服务。</li>
+<li>三者是不同的职责。</li>
+</ul>
+</div><div class="post-footer" id="post-footer">
+    <div class="post-info">
+        <div class="post-info-line">
+            <div class="post-info-mod">
+                <span>Updated on 2026-11-28</span>
+            </div></div>
+        <div class="post-info-line">
+            <div class="post-info-md"></div>
+            <div class="post-info-share">
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-info-more">
+        <section class="post-tags"><i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/kube-vip/">kube-vip</a></section>
+        <section>
+            <span><a href="javascript:void(0);" onclick="window.history.back();">Back</a></span>&nbsp;|&nbsp;<span><a href="/">Home</a></span>
+        </section>
+    </div>
+
+    <div class="post-nav"><a href="/posts/2026-11-28-kube-cni/" class="prev" rel="prev" title="kube-cni"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>kube-cni</a>
+            <a href="/posts/2026-11-29-istio/" class="next" rel="next" title="istio">istio<i class="fas fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
+</div>
+</article></div>
+            </main><footer class="footer">
+        <div class="footer-container"><div class="footer-line">
+                </div><div class="footer-line" itemscope itemtype="http://schema.org/CreativeWork"><span class="author" itemprop="copyrightHolder">&nbsp;<a href="/" target="_blank">serialt</a></span></div>
+        </div>
+    </footer></div>
+
+        <div id="fixed-buttons"><a href="#" id="back-to-top" class="fixed-button" title="Back to Top">
+                <i class="fas fa-arrow-up fa-fw" aria-hidden="true"></i>
+            </a><a href="#" id="view-comments" class="fixed-button" title="View Comments">
+                <i class="fas fa-comment fa-fw" aria-hidden="true"></i>
+            </a>
+        </div><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/autocomplete.js@0.38.1/dist/autocomplete.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lazysizes@5.3.2/lazysizes.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script><script type="text/javascript">window.config={"code":{"copyTitle":"Copy to clipboard","maxShownLines":80},"comment":{},"search":{"highlightTag":"em","lunrIndexURL":"/index.json","maxResultLength":10,"noResultsFound":"No results found","snippetLength":50,"type":"lunr"}};</script><script type="text/javascript" src="/js/theme.min.js"></script></body>
+</html>

@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noodp" />
+        <title>Cilium - Blog</title><meta name="Description" content="This is my cool site"><meta property="og:title" content="Cilium" />
+<meta property="og:description" content="Cilium Cilium 是一个基于 Linux eBPF 技术实现的 Kubernetes 网络插件（CNI），通过在 Linux 内核中运行 eBPF 程序，实现网络数据转发、安全策略和流量观测。 传统 CNI 通常依赖 Linux Bridg" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://serialt.github.io/posts/2026-11-28-cilium/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-11-28T17:45:27+08:00" />
+<meta property="article:modified_time" content="2026-11-28T17:45:27+08:00" /><meta property="og:site_name" content="Log" />
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="Cilium"/>
+<meta name="twitter:description" content="Cilium Cilium 是一个基于 Linux eBPF 技术实现的 Kubernetes 网络插件（CNI），通过在 Linux 内核中运行 eBPF 程序，实现网络数据转发、安全策略和流量观测。 传统 CNI 通常依赖 Linux Bridg"/>
+<meta name="application-name" content="My cool site">
+<meta name="apple-mobile-web-app-title" content="My cool site"><meta name="theme-color" content="#ffffff"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2026-11-28-cilium/" /><link rel="prev" href="https://serialt.github.io/posts/2026-11-25-redis/" /><link rel="next" href="https://serialt.github.io/posts/2026-11-28-k8s-network/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"></noscript><link rel="preload" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></noscript><script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Cilium",
+        "inLanguage": "zh-CN",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https:\/\/serialt.github.io\/posts\/2026-11-28-cilium\/"
+        },"genre": "posts","keywords": "Cilium","wordcount":  4107 ,
+        "url": "https:\/\/serialt.github.io\/posts\/2026-11-28-cilium\/","datePublished": "2026-11-28T17:45:27+08:00","dateModified": "2026-11-28T17:45:27+08:00","publisher": {
+            "@type": "Organization",
+            "name": ""},"author": {
+                "@type": "Person",
+                "name": "serialt"
+            },"description": ""
+    }
+    </script></head>
+    <body data-header-desktop="fixed" data-header-mobile="auto"><script type="text/javascript">(window.localStorage && localStorage.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('theme', 'dark');</script>
+
+        <div id="mask"></div><div class="wrapper"><header class="desktop" id="header-desktop">
+    <div class="header-wrapper">
+        <div class="header-title">
+            <a href="/" title="Blog">记录</a>
+        </div>
+        <div class="menu">
+            <div class="menu-inner"><a class="menu-item" href="/posts/"> 文章 </a><a class="menu-item" href="/tags/"> 标签 </a><a class="menu-item" href="/categories/"> 分类 </a><span class="menu-item delimiter"></span><span class="menu-item search" id="search-desktop">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-desktop">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-desktop">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </span><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                    <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+                </a></div>
+        </div>
+    </div>
+</header><header class="mobile" id="header-mobile">
+    <div class="header-container">
+        <div class="header-wrapper">
+            <div class="header-title">
+                <a href="/" title="Blog">记录</a>
+            </div>
+            <div class="menu-toggle" id="menu-toggle-mobile">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="menu" id="menu-mobile"><div class="search-wrapper">
+                    <div class="search mobile" id="search-mobile">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-mobile">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-mobile">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+                        Cancel
+                    </a>
+                </div><a class="menu-item" href="/posts/" title="">文章</a><a class="menu-item" href="/tags/" title="">标签</a><a class="menu-item" href="/categories/" title="">分类</a><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+            </a></div>
+    </div>
+</header><div class="search-dropdown desktop">
+        <div id="search-dropdown-desktop"></div>
+    </div>
+    <div class="search-dropdown mobile">
+        <div id="search-dropdown-mobile"></div>
+    </div><main class="main">
+                <div class="container"><div class="toc" id="toc-auto">
+            <h2 class="toc-title">Contents</h2>
+            <div class="toc-content" id="toc-content-auto"></div>
+        </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">Cilium</h1><div class="post-meta">
+            <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/cilium/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>Cilium</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-11-28">2026-11-28</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;4107 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;9 minutes&nbsp;</div>
+        </div><div class="details toc" id="toc-static"  data-kept="">
+                <div class="details-summary toc-title">
+                    <span>Contents</span>
+                    <span><i class="details-icon fas fa-angle-right" aria-hidden="true"></i></span>
+                </div>
+                <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ul>
+    <li><a href="#cilium">Cilium</a>
+      <ul>
+        <li><a href="#一介绍">一、介绍</a></li>
+        <li><a href="#二部署">二、部署</a></li>
+        <li><a href="#2安装">2、安装</a></li>
+        <li><a href="#3kube-proxy-replacement">3、kube-proxy Replacement</a></li>
+        <li><a href="#三网络策略">三、网络策略</a></li>
+        <li><a href="#四hubble-网络可观测性">四、Hubble 网络可观测性</a></li>
+        <li><a href="#五lb">五、LB</a></li>
+        <li><a href="#六cilium-gateway-api">六、Cilium Gateway API</a></li>
+        <li><a href="#七prometheus--grafana-监控">七、Prometheus + Grafana 监控</a></li>
+        <li><a href="#八常见故障排查">八、常见故障排查</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav></div>
+            </div><div class="content" id="content"><h2 id="cilium">Cilium</h2>
+<p>Cilium 是一个基于 Linux eBPF 技术实现的 Kubernetes 网络插件（CNI），通过在 Linux 内核中运行 eBPF 程序，实现网络数据转发、安全策略和流量观测。</p>
+<p>传统 CNI 通常依赖 Linux Bridge、iptables、IPVS 等技术，而 Cilium 可以利用 eBPF 在内核网络路径中实现高性能数据处理。</p>
+<h3 id="一介绍">一、介绍</h3>
+<p><strong>核心功能</strong></p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CNI</td>
+<td>Kubernetes Pod 网络管理</td>
+</tr>
+<tr>
+<td>eBPF</td>
+<td>内核级网络数据处理</td>
+</tr>
+<tr>
+<td>kube-proxy replacement</td>
+<td>替代 kube-proxy</td>
+</tr>
+<tr>
+<td>NetworkPolicy</td>
+<td>L3/L4 网络访问控制</td>
+</tr>
+<tr>
+<td>L7 Policy</td>
+<td>HTTP、DNS、Kafka 等应用层策略</td>
+</tr>
+<tr>
+<td>Hubble</td>
+<td>网络流量可观测性</td>
+</tr>
+<tr>
+<td>LoadBalancer</td>
+<td>Service 负载均衡</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>与物理网络路由器交换路由</td>
+</tr>
+<tr>
+<td>Gateway API</td>
+<td>Kubernetes 网关流量管理</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>WireGuard / IPsec 节点间加密</td>
+</tr>
+</tbody>
+</table>
+<pre tabindex="0"><code>              Kubernetes API
+                     |
+              Cilium Operator
+                     |
+        +------------+------------+
+        |            |            |
+     Node-01      Node-02      Node-03
+        |            |            |
+     Cilium       Cilium       Cilium
+        |            |            |
+      eBPF         eBPF         eBPF
+        |            |            |
+      Pod A        Pod B        Pod C
+        |
+      Hubble
+        |
+   Network Observability
+</code></pre><p><strong>主要组件</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cilium-agent</td>
+<td>每个 Kubernetes 节点运行，管理 eBPF、网络和策略</td>
+</tr>
+<tr>
+<td>cilium-operator</td>
+<td>集群级任务，例如 IPAM、身份管理等</td>
+</tr>
+<tr>
+<td>Cilium CNI</td>
+<td>创建 Pod 网络接口</td>
+</tr>
+<tr>
+<td>eBPF</td>
+<td>内核网络转发和策略执行</td>
+</tr>
+<tr>
+<td>Hubble</td>
+<td>网络流量观测</td>
+</tr>
+<tr>
+<td>Hubble Relay</td>
+<td>汇总多个节点的流量事件</td>
+</tr>
+<tr>
+<td>Hubble UI</td>
+<td>网络拓扑可视化</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cilium 与 Calico 对比</strong></p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>Cilium</th>
+<th>Calico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心技术</td>
+<td>eBPF</td>
+<td>iptables / eBPF</td>
+</tr>
+<tr>
+<td>网络性能</td>
+<td>高</td>
+<td>高</td>
+</tr>
+<tr>
+<td>NetworkPolicy</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>L7 策略</td>
+<td>原生支持</td>
+<td>能力与部署模式有关</td>
+</tr>
+<tr>
+<td>kube-proxy 替代</td>
+<td>支持</td>
+<td>取决于数据面模式</td>
+</tr>
+<tr>
+<td>Hubble</td>
+<td>原生集成</td>
+<td>无对应原生组件</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>可观测性</td>
+<td>Hubble</td>
+<td>Flow Logs 等能力</td>
+</tr>
+<tr>
+<td>学习成本</td>
+<td>较高</td>
+<td>中等</td>
+</tr>
+</tbody>
+</table>
+<p><strong>建议：</strong></p>
+<p>如果希望构建一个以 eBPF 为核心的 K3s/Kubernetes 集群，并且需要网络策略、流量观测、Service 转发和 BGP，Cilium 是很值得考虑的方案。</p>
+<h3 id="二部署">二、部署</h3>
+<h4 id="1环境要求">1、环境要求</h4>
+<p>Cilium 1.20.x 官方稳定文档要求 Linux Kernel 5.10 或更新版本。建议生产环境使用更新的 LTS 内核。Cilium 支持 amd64 和 arm64。</p>
+<p><strong>网络地址规划</strong></p>
+<table>
+<thead>
+<tr>
+<th>网络</th>
+<th>CIDR</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node Network</td>
+<td>192.168.10.0/24</td>
+<td>节点网络（示例）</td>
+</tr>
+<tr>
+<td>Pod CIDR</td>
+<td>10.42.0.0/16</td>
+<td>Pod IP 地址</td>
+</tr>
+<tr>
+<td>Service CIDR</td>
+<td>10.43.0.0/16</td>
+<td>Kubernetes Service</td>
+</tr>
+<tr>
+<td>Cilium Node CIDR</td>
+<td>10.42.0.0/16</td>
+<td>Cilium Cluster Pool</td>
+</tr>
+<tr>
+<td>VXLAN</td>
+<td>UDP 8472</td>
+<td>节点间 Pod 网络封装</td>
+</tr>
+<tr>
+<td>Kubernetes API</td>
+<td>TCP 6443</td>
+<td>Kubernetes API</td>
+</tr>
+</tbody>
+</table>
+<p>注意：</p>
+<ul>
+<li>Pod CIDR 不能与节点网段、Service CIDR、其他业务网络冲突。</li>
+<li>VXLAN 模式要求节点之间可以互通 UDP 8472。</li>
+<li>使用 Native Routing 时，需要额外规划节点路由和上游网络。</li>
+<li>如果启用 WireGuard，需要放通相应节点间加密通信端口。</li>
+</ul>
+<p><strong>需要开放的端口</strong></p>
+<table>
+<thead>
+<tr>
+<th>端口</th>
+<th>协议</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6443</td>
+<td>TCP</td>
+<td>Kubernetes API</td>
+</tr>
+<tr>
+<td>8472</td>
+<td>UDP</td>
+<td>VXLAN</td>
+</tr>
+<tr>
+<td>4240</td>
+<td>TCP</td>
+<td>Cilium Health</td>
+</tr>
+<tr>
+<td>4244</td>
+<td>TCP</td>
+<td>Hubble Metrics</td>
+</tr>
+<tr>
+<td>4245</td>
+<td>TCP</td>
+<td>Hubble Relay</td>
+</tr>
+<tr>
+<td>9962</td>
+<td>TCP</td>
+<td>Cilium Agent Metrics</td>
+</tr>
+<tr>
+<td>9963</td>
+<td>TCP</td>
+<td>Cilium Operator Metrics</td>
+</tr>
+</tbody>
+</table>
+<p>实际开放端口应根据启用的功能及监控配置调整，不需要全部对外开放。</p>
+<h3 id="2安装">2、安装</h3>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm repo add cilium https://helm.cilium.io/
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">helm repo update
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看可用版本：</span>
+</span></span><span class="line"><span class="cl">helm search repo cilium/cilium --versions <span class="p">|</span> head -20
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看指定版本的默认配置：</span>
+</span></span><span class="line"><span class="cl">helm show values cilium/cilium <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version 1.20.5 &gt; cilium-default-values.yaml
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 也可以使用 OCI：</span>
+</span></span><span class="line"><span class="cl">helm pull oci://quay.io/cilium/charts/cilium <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version 1.20.5
+</span></span></code></pre></div><p>k3s安装示例</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">curl -sfL https://get.k3s.io <span class="p">|</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  <span class="nv">INSTALL_K3S_EXEC</span><span class="o">=</span><span class="s2">&#34;server \
+</span></span></span><span class="line"><span class="cl"><span class="s2">    --flannel-backend=none \
+</span></span></span><span class="line"><span class="cl"><span class="s2">    --disable-network-policy \
+</span></span></span><span class="line"><span class="cl"><span class="s2">    --disable-kube-proxy \
+</span></span></span><span class="line"><span class="cl"><span class="s2">    --cluster-cidr=10.42.0.0/16 \
+</span></span></span><span class="line"><span class="cl"><span class="s2">    --service-cidr=10.43.0.0/16&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  sh 
+</span></span></code></pre></div><p><strong>values.yaml</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># cilium-values.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Kubernetes API</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">k8sServiceHost</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">k8sServicePort</span><span class="p">:</span><span class="w"> </span><span class="m">6443</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># IPAM</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">ipam</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">kubernetes</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Routing</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">routingMode</span><span class="p">:</span><span class="w"> </span><span class="l">tunnel</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">tunnelProtocol</span><span class="p">:</span><span class="w"> </span><span class="l">vxlan</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># kube-proxy replacement</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># 初次部署保留 kube-proxy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kubeProxyReplacement</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Operator</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">operator</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># CNI</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">cni</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">exclusive</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Enable IPv4</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">ipv4</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Enable IPv6</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">ipv6</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Hubble</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">hubble</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">relay</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ui</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">metrics</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">dns</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">drop</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">tcp</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">flow</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">icmp</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">http</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Prometheus metrics</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">prometheus</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">operator</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">prometheus</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span></code></pre></div><p>这里使用 <code>ipam.mode: kubernetes</code>，让 Cilium 使用 Kubernetes Node PodCIDR 分配地址，适合已经规划好 K3s <code>cluster-cidr</code> 的场景。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">ipam</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">cluster-pool</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">operator</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">clusterPoolIPv4PodCIDRList</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="m">10.42.0.0</span><span class="l">/16</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">clusterPoolIPv4MaskSize</span><span class="p">:</span><span class="w"> </span><span class="m">24</span><span class="w">
+</span></span></span></code></pre></div><p>两种 IPAM 模式选择一种即可，不要混用。</p>
+<p><strong>安装</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm install cilium cilium/cilium <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version 1.20.5 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --namespace kube-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -f cilium-values.yaml
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 如果使用 OCI：  </span>
+</span></span><span class="line"><span class="cl">helm install cilium <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  oci://quay.io/cilium/charts/cilium <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version 1.20.5 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --namespace kube-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -f cilium-values.yaml
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看部署状态  </span>
+</span></span><span class="line"><span class="cl">kubectl get pods -n kube-system -o wide
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Cilium Agent：</span>
+</span></span><span class="line"><span class="cl">kubectl get pods -n kube-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -l k8s-app<span class="o">=</span>cilium
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Operator：</span>
+</span></span><span class="line"><span class="cl">kubectl get pods -n kube-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -l io.cilium/app<span class="o">=</span>operator
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 DaemonSet：</span>
+</span></span><span class="line"><span class="cl">kubectl get ds -n kube-system cilium
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Cilium 配置：</span>
+</span></span><span class="line"><span class="cl">kubectl get cm -n kube-system cilium-config -o yaml
+</span></span></code></pre></div><p><strong>推荐的生产环境 Helm 配置</strong></p>
+<p>生产环境我更建议采用统一的 <code>Cluster Pool + VXLAN + Hubble</code> 配置。</p>
+<p>这里需要注意：K3s 官方 Cilium 部署方案默认使用 Cluster Pool，并建议将地址池配置为 <code>10.42.0.0/16</code>。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># cilium-values.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Kubernetes API Server</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># 仅在 kube-proxy replacement 场景需要显式配置</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">k8sServiceHost</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">k8sServicePort</span><span class="p">:</span><span class="w"> </span><span class="m">6443</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># IPv4</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">ipv4</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">ipv6</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># IPAM</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">ipam</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">cluster-pool</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">operator</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">clusterPoolIPv4PodCIDRList</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="m">10.42.0.0</span><span class="l">/16</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">clusterPoolIPv4MaskSize</span><span class="p">:</span><span class="w"> </span><span class="m">24</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Network Routing</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">routingMode</span><span class="p">:</span><span class="w"> </span><span class="l">tunnel</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">tunnelProtocol</span><span class="p">:</span><span class="w"> </span><span class="l">vxlan</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># kube-proxy replacement</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kubeProxyReplacement</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># CNI</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">cni</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">exclusive</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Operator</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">operator</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">prometheus</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Agent Metrics</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">prometheus</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Hubble</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">hubble</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">relay</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ui</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">metrics</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">dns</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">drop</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">tcp</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">flow</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">icmp</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">http</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Health</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">healthChecking</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># Monitor</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">debug</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+</span></span></span></code></pre></div><p>说明：</p>
+<ul>
+<li>
+<p>1）<code>clusterPoolIPv4PodCIDRList</code>：Cilium 管理的 Pod IP 地址池。</p>
+</li>
+<li>
+<p>2）<code>clusterPoolIPv4MaskSize: 24</code>：每个节点默认分配一个 <code>/24</code> 网段。</p>
+</li>
+<li>
+<p>3）<code>routingMode: tunnel</code>：使用隧道模式进行跨节点通信。</p>
+</li>
+<li>
+<p>4）<code>tunnelProtocol: vxlan</code>：采用 VXLAN 封装。</p>
+</li>
+<li>
+<p>5）<code>hubble.relay.enabled</code>：启用流量汇总。</p>
+</li>
+<li>
+<p>6）<code>hubble.ui.enabled</code>：启用 Web 可视化界面。</p>
+</li>
+</ul>
+<h3 id="3kube-proxy-replacement">3、kube-proxy Replacement</h3>
+<p>Cilium 的一个重要功能是使用 eBPF 替代 kube-proxy。</p>
+<p>前提：</p>
+<ul>
+<li>K3s 安装时增加 <code>--disable-kube-proxy</code>。</li>
+<li>Cilium 能够直接访问 Kubernetes API Server。</li>
+<li>所有节点内核满足 eBPF 要求。</li>
+<li>不能依赖 kube-proxy 提供 Service 转发。</li>
+</ul>
+<p>Helm values：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">k8sServiceHost</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">k8sServicePort</span><span class="p">:</span><span class="w"> </span><span class="m">6443</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kubeProxyReplacement</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm upgrade cilium cilium/cilium <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version 1.20.5 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -n kube-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -f cilium-values.yaml
+</span></span></code></pre></div><h3 id="三网络策略">三、网络策略</h3>
+<p>Cilium 不仅支持 Kubernetes 原生 NetworkPolicy，还提供自己的 CiliumNetworkPolicy 和 CiliumClusterwideNetworkPolicy。</p>
+<p><strong>三种策略区别</strong></p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>作用范围</th>
+<th>能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NetworkPolicy</td>
+<td>Namespace</td>
+<td>Kubernetes 原生 L3/L4</td>
+</tr>
+<tr>
+<td>CiliumNetworkPolicy</td>
+<td>Namespace</td>
+<td>L3/L4/L7</td>
+</tr>
+<tr>
+<td>CiliumClusterwideNetworkPolicy</td>
+<td>全集群</td>
+<td>集群级策略</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>控制内容</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingress</td>
+<td>进入 Pod 的流量</td>
+<td>只允许前端访问后端</td>
+</tr>
+<tr>
+<td>Egress</td>
+<td>Pod 发出的流量</td>
+<td>只允许访问 PostgreSQL</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>IP / Pod 身份</td>
+<td>允许指定 Namespace</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>TCP / UDP 端口</td>
+<td>只允许 TCP 5432</td>
+</tr>
+<tr>
+<td>L7</td>
+<td>应用层请求</td>
+<td>只允许 HTTP GET</td>
+</tr>
+</tbody>
+</table>
+<h4 id="1cilium-l7-http-策略">1、Cilium L7 HTTP 策略</h4>
+<p>Cilium 可以对 HTTP 请求进行应用层控制。</p>
+<p>例如：只允许 GET 请求访问 backend。</p>
+<p>创建 <code>http-policy.yaml</code>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumNetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">backend-http-policy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">backend</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ingress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">fromEndpoints</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">frontend</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;80&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">TCP</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">http</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l">GET</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/.*&#34;</span><span class="w">
+</span></span></span></code></pre></div><ul>
+<li>L7 策略依赖 Cilium 的 Envoy 代理能力。</li>
+<li>应用层代理会带来一定的额外开销。</li>
+<li>上述规则允许匹配的 GET 请求，其他 HTTP 方法不会被放行。</li>
+<li>不要同时用一个原生策略和一个 Cilium 策略无意中形成相互冲突的隔离规则。</li>
+</ul>
+<h4 id="2dns-策略">2、DNS 策略</h4>
+<p>例如，允许 Pod 使用集群 DNS：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumNetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">allow-dns</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span><span class="w"> </span>{}<span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">egress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">toEndpoints</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">&#34;k8s:io.kubernetes.pod.namespace&#34;: </span><span class="l">kube-system</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">&#34;k8s:k8s-app&#34;: </span><span class="l">kube-dns</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;53&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">ANY</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">dns</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="nt">matchPattern</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;*&#34;</span><span class="w">
+</span></span></span></code></pre></div><p>如果集群使用 CoreDNS 的其他标签，需要先通过 <code>kubectl get pods -n kube-system --show-labels</code> 确认实际标签。</p>
+<h4 id="3允许指定-ip-访问">3、允许指定 IP 访问</h4>
+<p>例如允许办公网 <code>192.168.10.0/24</code> 访问：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumNetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">allow-office</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">backend</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">api</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ingress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">fromCIDR</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="m">192.168.10.0</span><span class="l">/24</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;80&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">TCP</span><span class="w">
+</span></span></span></code></pre></div><p>这里的 CIDR 必须与 Cilium 实际看到的源 IP 相匹配。如果流量经过 SNAT，Pod 看到的可能不是原始客户端 IP。</p>
+<h4 id="4控制-egress-出站流量">4、控制 Egress 出站流量</h4>
+<p>只允许访问 PostgreSQL</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumNetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">allow-postgres</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">backend</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">api</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">egress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">toEndpoints</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">&#34;k8s:io.kubernetes.pod.namespace&#34;: </span><span class="l">database</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">&#34;k8s:app&#34;: </span><span class="l">postgres</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;5432&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">TCP</span><span class="w">
+</span></span></span></code></pre></div><h4 id="5只允许访问指定外部-ip">5、只允许访问指定外部 IP</h4>
+<p>例如允许访问外部 API：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumNetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">allow-external-api</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">backend</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">api</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">egress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">toCIDR</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="m">203.0.113.10</span><span class="l">/32</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;443&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">TCP</span><span class="w">
+</span></span></span></code></pre></div><h4 id="6只允许访问指定域名">6、只允许访问指定域名</h4>
+<p>这是 Cilium 很实用的能力。</p>
+<p>例如只允许访问：</p>
+<pre tabindex="0"><code>api.example.com
+registry.example.com
+</code></pre><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumNetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">allow-external-domains</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">backend</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">api</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">egress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">toFQDNs</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">matchName</span><span class="p">:</span><span class="w"> </span><span class="l">api.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">matchName</span><span class="p">:</span><span class="w"> </span><span class="l">registry.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;443&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">TCP</span><span class="w">
+</span></span></span></code></pre></div><p>工作原理：</p>
+<ul>
+<li>
+<p>1）Pod 发起 DNS 请求。</p>
+</li>
+<li>
+<p>2）Cilium 观察 DNS 查询和响应。</p>
+</li>
+<li>
+<p>3）Cilium 维护域名对应的 IP。</p>
+</li>
+<li>
+<p>4）将允许的 IP 与端口应用到 eBPF 策略。</p>
+</li>
+<li>
+<p>5）未匹配的外部连接被拒绝。</p>
+</li>
+</ul>
+<p>注意：</p>
+<ul>
+<li>FQDN 策略需要 Cilium DNS Proxy 能够观察 DNS 流量。</li>
+<li>如果使用 DoH、DoT 或直接连接 IP 绕过 DNS，不能依靠该规则获得完整域名控制。</li>
+<li>DNS 代理和缓存会影响域名 IP 更新行为。</li>
+<li>FQDN 策略不是 TLS 证书或 HTTP Host 的完整校验机制。</li>
+</ul>
+<h4 id="8dns-出站流量放行">8、DNS 出站流量放行</h4>
+<p>如果已经设置默认拒绝 Egress，必须允许 Pod 访问 CoreDNS。</p>
+<p><code>allow-dns.yaml</code></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumNetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">allow-dns</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">backend</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span><span class="w"> </span>{}<span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">egress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">toEndpoints</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">&#34;k8s:io.kubernetes.pod.namespace&#34;: </span><span class="l">kube-system</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">&#34;k8s:k8s-app&#34;: </span><span class="l">kube-dns</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;53&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">ANY</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">dns</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="nt">matchPattern</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;*&#34;</span><span class="w">
+</span></span></span></code></pre></div><p>这里有一个重要概念：Kubernetes/Cilium 的网络策略是有状态的。允许 API 主动连接 PostgreSQL 后，PostgreSQL 返回该连接的响应流量不需要额外添加反向放行策略。</p>
+<h4 id="9cilium-策略调试">9、Cilium 策略调试</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 查看策略</span>
+</span></span><span class="line"><span class="cl">kubectl get networkpolicy -A
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">kubectl get ciliumnetworkpolicy -A
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">kubectl get ciliumclusterwidenetworkpolicy
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Endpoint 策略</span>
+</span></span><span class="line"><span class="cl">cilium endpoint list
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium endpoint get &lt;ENDPOINT_ID&gt;
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看策略丢弃日志</span>
+</span></span><span class="line"><span class="cl">hubble observe --verdict DROPPED
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 指定 Namespace：</span>
+</span></span><span class="line"><span class="cl">hubble observe <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --namespace backend <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --verdict DROPPED
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看策略执行状态</span>
+</span></span><span class="line"><span class="cl">cilium policy get
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium policy trace <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --src-k8s-pod backend/api <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --dst-k8s-pod database/postgres
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1">## policy trace 可以辅助判断策略匹配结果，但实际连通性还需要结合 Hubble 和应用连接测试。</span>
+</span></span></code></pre></div><h3 id="四hubble-网络可观测性">四、Hubble 网络可观测性</h3>
+<p>Hubble 可以观察：</p>
+<ul>
+<li>Pod 之间的网络连接。</li>
+<li>DNS 请求。</li>
+<li>TCP 连接。</li>
+<li>HTTP 请求。</li>
+<li>网络策略拦截。</li>
+<li>网络丢包。</li>
+<li>网络流量拓扑。</li>
+</ul>
+<p>组件：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hubble Agent</td>
+<td>每个 Cilium Agent 内提供流量观测</td>
+</tr>
+<tr>
+<td>Hubble Relay</td>
+<td>汇总集群内流量数据</td>
+</tr>
+<tr>
+<td>Hubble UI</td>
+<td>Web 网络拓扑</td>
+</tr>
+<tr>
+<td>Hubble CLI</td>
+<td>命令行查询</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 检查 Hubble</span>
+</span></span><span class="line"><span class="cl">kubectl get pods -n kube-system <span class="p">|</span> grep hubble
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查 Service</span>
+</span></span><span class="line"><span class="cl">kubectl get svc -n kube-system <span class="p">|</span> grep hubble
+</span></span></code></pre></div><p>Hubble UI 可以直观查看：</p>
+<ul>
+<li>Namespace 之间的调用关系。</li>
+<li>Pod 之间的流量。</li>
+<li>服务依赖关系。</li>
+<li>请求方向。</li>
+<li>网络策略是否拦截请求。</li>
+</ul>
+<h3 id="五lb">五、LB</h3>
+<p>Cilium 支持使用 eBPF 实现 Kubernetes Service 转发。</p>
+<p>主要支持：</p>
+<table>
+<thead>
+<tr>
+<th>Service 类型</th>
+<th>支持</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ClusterIP</td>
+<td>是</td>
+</tr>
+<tr>
+<td>NodePort</td>
+<td>是</td>
+</tr>
+<tr>
+<td>LoadBalancer</td>
+<td>是</td>
+</tr>
+<tr>
+<td>ExternalIPs</td>
+<td>是</td>
+</tr>
+<tr>
+<td>HostPort</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<h4 id="1启用-loadbalancer-ipam">1、启用 LoadBalancer IPAM</h4>
+<p>如果不使用 MetalLB，也可以让 Cilium 管理 LoadBalancer 地址。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">loadBalancer</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">algorithm</span><span class="p">:</span><span class="w"> </span><span class="l">random</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">snat</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">l7</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">backend</span><span class="p">:</span><span class="w"> </span><span class="l">envoy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">l2announcements</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span></code></pre></div><p>L2 Announcement 还需要配置 Kubernetes Lease 权限及 <code>CiliumL2AnnouncementPolicy</code>，并确保节点所在二层网络支持 ARP/NDP 广播。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># lb-pool.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumLoadBalancerIPPool</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">default-pool</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">blocks</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.200</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">stop</span><span class="p">:</span><span class="w"> </span><span class="m">192.168.10.220</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>kubectl apply -f lb-pool.yaml
+</code></pre><p>创建 L2 Announcement Policy：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># l2-policy.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">cilium.io/v2alpha1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">CiliumL2AnnouncementPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">default-l2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">interfaces</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">eth0</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">externalIPs</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">loadBalancerIPs</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>kubectl apply -f l2-policy.yaml
+</code></pre><p>注意：</p>
+<ul>
+<li><code>eth0</code> 必须替换成实际网卡名称。</li>
+<li>L2 Announcement 不是跨三层网络的路由协议。</li>
+<li>如果集群节点位于不同二层网络，不能依靠 L2 Announcement 实现跨网段广播。</li>
+<li>IP 地址池必须避开 DHCP 地址池，防止 IP 冲突。</li>
+<li>L2 Announcement 需要启用相应 Helm 功能。</li>
+</ul>
+<p>对应 Helm 配置还需要增加：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">l2announcements</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">k8sClientRateLimit</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">qps</span><span class="p">:</span><span class="w"> </span><span class="m">20</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">burst</span><span class="p">:</span><span class="w"> </span><span class="m">40</span><span class="w">
+</span></span></span></code></pre></div><p>如果你已经使用 kube-vip 或 MetalLB，建议先评估是否需要切换，避免多个组件同时接管同一个 VIP 或地址池。</p>
+<h3 id="六cilium-gateway-api">六、Cilium Gateway API</h3>
+<p>Cilium 也可以作为 Kubernetes Gateway API 的数据面实现。</p>
+<p>与传统 Ingress 相比，Gateway API 提供更丰富的流量管理能力。</p>
+<p>主要资源：</p>
+<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GatewayClass</td>
+<td>网关控制器类别</td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td>网关实例</td>
+</tr>
+<tr>
+<td>HTTPRoute</td>
+<td>HTTP 路由</td>
+</tr>
+<tr>
+<td>GRPCRoute</td>
+<td>gRPC 路由</td>
+</tr>
+<tr>
+<td>TLSRoute</td>
+<td>TLS 路由</td>
+</tr>
+<tr>
+<td>ReferenceGrant</td>
+<td>跨 Namespace 引用授权</td>
+</tr>
+</tbody>
+</table>
+<p>Helm 启用 Gateway API</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">gatewayAPI</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>helm upgrade cilium cilium/cilium \
+  --version 1.20.5 \
+  -n kube-system \
+  -f cilium-values.yaml
+</code></pre><h4 id="1安装-gateway-api-crd">1、安装 Gateway API CRD</h4>
+<p>需要先安装与 Cilium 1.20.x 兼容的 Gateway API CRD 版本。</p>
+<p>可以通过官方 Gateway API 发布仓库安装标准 CRD，再根据 Cilium 版本文档选择支持的 API 版本。</p>
+<p><strong>创建 GatewayClass</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">gateway.networking.k8s.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">GatewayClass</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">cilium</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">controllerName</span><span class="p">:</span><span class="w"> </span><span class="l">io.cilium/gateway-controller</span><span class="w">
+</span></span></span></code></pre></div><p><strong>创建 Gateway</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">gateway.networking.k8s.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">web-gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">default</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">gatewayClassName</span><span class="p">:</span><span class="w"> </span><span class="l">cilium</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">listeners</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">http</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">HTTP</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">allowedRoutes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">namespaces</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">from</span><span class="p">:</span><span class="w"> </span><span class="l">All</span><span class="w">
+</span></span></span></code></pre></div><p><strong>创建 HTTPRoute</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">gateway.networking.k8s.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">HTTPRoute</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx-route</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">default</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">parentRefs</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">web-gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">matches</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">path</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">PathPrefix</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l">/</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">backendRefs</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>kubectl get gatewayclass
+
+kubectl get gateway
+
+kubectl get httproute
+</code></pre><h3 id="七prometheus--grafana-监控">七、Prometheus + Grafana 监控</h3>
+<p>Cilium 内置 Prometheus Metrics，可以集成现有 Prometheus、Grafana 监控系统。</p>
+<p>Helm values：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">prometheus</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">operator</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">prometheus</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">hubble</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">metrics</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">dns</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">drop</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">tcp</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">flow</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">icmp</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">http</span><span class="w">
+</span></span></span></code></pre></div><p>如果使用 Prometheus Operator，可以通过 ServiceMonitor 管理采集任务。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">monitoring.coreos.com/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">ServiceMonitor</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">cilium-agent</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">monitoring</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespaceSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchNames</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">kube-system</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">k8s-app</span><span class="p">:</span><span class="w"> </span><span class="l">cilium</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">endpoints</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l">prometheus</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l">30s</span><span class="w">
+</span></span></span></code></pre></div><h3 id="八常见故障排查">八、常见故障排查</h3>
+<p><strong>Pod 一直处于 ContainerCreating</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 检查：</span>
+</span></span><span class="line"><span class="cl">kubectl describe pod &lt;POD_NAME&gt; -n &lt;NAMESPACE&gt;
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Cilium Agent：</span>
+</span></span><span class="line"><span class="cl">kubectl logs -n kube-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -l k8s-app<span class="o">=</span>cilium <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --tail<span class="o">=</span><span class="m">200</span>
+</span></span></code></pre></div><p>常见原因：</p>
+<ul>
+<li>CNI 二进制文件缺失。</li>
+<li>Cilium Agent 没有正常启动。</li>
+<li>内核不支持所需 eBPF 功能。</li>
+<li>节点网络或 VXLAN 端口不通。</li>
+<li>IPAM 地址池配置错误。</li>
+</ul>
+<p><strong>Node 一直 NotReady</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="l">kubectl describe node &lt;NODE_NAME&gt;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="l">kubectl get pods -n kube-system -o wide</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># 重点查看：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="l">kubectl get ds cilium -n kube-system</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="l">kubectl logs -n kube-system \</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>-<span class="l">l k8s-app=cilium \</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>--<span class="l">tail=100</span><span class="w">
+</span></span></span></code></pre></div><p><strong>Pod 跨节点无法通信</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 检查节点网络： </span>
+</span></span><span class="line"><span class="cl">ip route
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查 VXLAN：</span>
+</span></span><span class="line"><span class="cl">ip -d link show
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查 UDP 8472：</span>
+</span></span><span class="line"><span class="cl">tcpdump -ni any udp port <span class="m">8472</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查 Cilium：</span>
+</span></span><span class="line"><span class="cl">cilium status --verbose
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium connectivity <span class="nb">test</span>
+</span></span></code></pre></div><p><strong>Service 无法访问</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">cilium service list
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium bpf lb list
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查 Endpoint：</span>
+</span></span><span class="line"><span class="cl">kubectl get endpointslices -A
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查 DNS：</span>
+</span></span><span class="line"><span class="cl">kubectl get pods -n kube-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -l k8s-app<span class="o">=</span>kube-dns
+</span></span></code></pre></div><p><strong>eBPF 状态</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">mount <span class="p">|</span> grep bpf
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 BPF 程序：</span>
+</span></span><span class="line"><span class="cl">bpftool prog show
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 BPF Map：</span>
+</span></span><span class="line"><span class="cl">bpftool map show
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Cilium BPF 状态：</span>
+</span></span><span class="line"><span class="cl">cilium bpf endpoint list
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium bpf lb list
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium bpf policy get
+</span></span></code></pre></div><p><strong>查看 Agent 日志</strong></p>
+<pre tabindex="0"><code>kubectl logs -n kube-system \
+  -l k8s-app=cilium \
+  --all-containers \
+  --tail=300
+  
+  
+  
+</code></pre></div><div class="post-footer" id="post-footer">
+    <div class="post-info">
+        <div class="post-info-line">
+            <div class="post-info-mod">
+                <span>Updated on 2026-11-28</span>
+            </div></div>
+        <div class="post-info-line">
+            <div class="post-info-md"></div>
+            <div class="post-info-share">
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-info-more">
+        <section class="post-tags"><i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/cilium/">Cilium</a></section>
+        <section>
+            <span><a href="javascript:void(0);" onclick="window.history.back();">Back</a></span>&nbsp;|&nbsp;<span><a href="/">Home</a></span>
+        </section>
+    </div>
+
+    <div class="post-nav"><a href="/posts/2026-11-25-redis/" class="prev" rel="prev" title="redis"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>redis</a>
+            <a href="/posts/2026-11-28-k8s-network/" class="next" rel="next" title="k8s-networkpolicy">k8s-networkpolicy<i class="fas fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
+</div>
+</article></div>
+            </main><footer class="footer">
+        <div class="footer-container"><div class="footer-line">
+                </div><div class="footer-line" itemscope itemtype="http://schema.org/CreativeWork"><span class="author" itemprop="copyrightHolder">&nbsp;<a href="/" target="_blank">serialt</a></span></div>
+        </div>
+    </footer></div>
+
+        <div id="fixed-buttons"><a href="#" id="back-to-top" class="fixed-button" title="Back to Top">
+                <i class="fas fa-arrow-up fa-fw" aria-hidden="true"></i>
+            </a><a href="#" id="view-comments" class="fixed-button" title="View Comments">
+                <i class="fas fa-comment fa-fw" aria-hidden="true"></i>
+            </a>
+        </div><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/autocomplete.js@0.38.1/dist/autocomplete.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lazysizes@5.3.2/lazysizes.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script><script type="text/javascript">window.config={"code":{"copyTitle":"Copy to clipboard","maxShownLines":80},"comment":{},"search":{"highlightTag":"em","lunrIndexURL":"/index.json","maxResultLength":10,"noResultsFound":"No results found","snippetLength":50,"type":"lunr"}};</script><script type="text/javascript" src="/js/theme.min.js"></script></body>
+</html>

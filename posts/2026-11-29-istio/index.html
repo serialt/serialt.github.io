@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noodp" />
+        <title>istio - Blog</title><meta name="Description" content="This is my cool site"><meta property="og:title" content="istio" />
+<meta property="og:description" content="Istio 一、介绍 Istio 是一个服务网格（Service Mesh），主要用于管理 Kubernetes 集群内部服务之间的通信。 核心能力： 流量管理：路由、灰度发布、金丝雀发布、" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://serialt.github.io/posts/2026-11-29-istio/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-11-29T10:45:27+08:00" />
+<meta property="article:modified_time" content="2026-11-29T10:45:27+08:00" /><meta property="og:site_name" content="Log" />
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="istio"/>
+<meta name="twitter:description" content="Istio 一、介绍 Istio 是一个服务网格（Service Mesh），主要用于管理 Kubernetes 集群内部服务之间的通信。 核心能力： 流量管理：路由、灰度发布、金丝雀发布、"/>
+<meta name="application-name" content="My cool site">
+<meta name="apple-mobile-web-app-title" content="My cool site"><meta name="theme-color" content="#ffffff"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2026-11-29-istio/" /><link rel="prev" href="https://serialt.github.io/posts/2026-11-28-kube-vip/" /><link rel="next" href="https://serialt.github.io/posts/2026-11-29-k8s-extend/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"></noscript><link rel="preload" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></noscript><script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "BlogPosting",
+        "headline": "istio",
+        "inLanguage": "zh-CN",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https:\/\/serialt.github.io\/posts\/2026-11-29-istio\/"
+        },"genre": "posts","keywords": "istio","wordcount":  7033 ,
+        "url": "https:\/\/serialt.github.io\/posts\/2026-11-29-istio\/","datePublished": "2026-11-29T10:45:27+08:00","dateModified": "2026-11-29T10:45:27+08:00","publisher": {
+            "@type": "Organization",
+            "name": ""},"author": {
+                "@type": "Person",
+                "name": "serialt"
+            },"description": ""
+    }
+    </script></head>
+    <body data-header-desktop="fixed" data-header-mobile="auto"><script type="text/javascript">(window.localStorage && localStorage.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('theme', 'dark');</script>
+
+        <div id="mask"></div><div class="wrapper"><header class="desktop" id="header-desktop">
+    <div class="header-wrapper">
+        <div class="header-title">
+            <a href="/" title="Blog">记录</a>
+        </div>
+        <div class="menu">
+            <div class="menu-inner"><a class="menu-item" href="/posts/"> 文章 </a><a class="menu-item" href="/tags/"> 标签 </a><a class="menu-item" href="/categories/"> 分类 </a><span class="menu-item delimiter"></span><span class="menu-item search" id="search-desktop">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-desktop">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-desktop">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </span><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                    <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+                </a></div>
+        </div>
+    </div>
+</header><header class="mobile" id="header-mobile">
+    <div class="header-container">
+        <div class="header-wrapper">
+            <div class="header-title">
+                <a href="/" title="Blog">记录</a>
+            </div>
+            <div class="menu-toggle" id="menu-toggle-mobile">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="menu" id="menu-mobile"><div class="search-wrapper">
+                    <div class="search mobile" id="search-mobile">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-mobile">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-mobile">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+                        Cancel
+                    </a>
+                </div><a class="menu-item" href="/posts/" title="">文章</a><a class="menu-item" href="/tags/" title="">标签</a><a class="menu-item" href="/categories/" title="">分类</a><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+            </a></div>
+    </div>
+</header><div class="search-dropdown desktop">
+        <div id="search-dropdown-desktop"></div>
+    </div>
+    <div class="search-dropdown mobile">
+        <div id="search-dropdown-mobile"></div>
+    </div><main class="main">
+                <div class="container"><div class="toc" id="toc-auto">
+            <h2 class="toc-title">Contents</h2>
+            <div class="toc-content" id="toc-content-auto"></div>
+        </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">istio</h1><div class="post-meta">
+            <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/istio/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>istio</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-11-29">2026-11-29</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;7033 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;15 minutes&nbsp;</div>
+        </div><div class="details toc" id="toc-static"  data-kept="">
+                <div class="details-summary toc-title">
+                    <span>Contents</span>
+                    <span><i class="details-icon fas fa-angle-right" aria-hidden="true"></i></span>
+                </div>
+                <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ul>
+    <li><a href="#istio">Istio</a>
+      <ul>
+        <li><a href="#一介绍">一、介绍</a></li>
+        <li><a href="#二部署">二、部署</a></li>
+        <li><a href="#1helm">1、helm</a></li>
+        <li><a href="#2流量管理">2、流量管理</a></li>
+        <li><a href="#三istio-安全管理">三、Istio 安全管理</a></li>
+        <li><a href="#四ambient">四、Ambient</a></li>
+        <li><a href="#五ambient-与-sidecar-对比">五、Ambient 与 Sidecar 对比**</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav></div>
+            </div><div class="content" id="content"><h2 id="istio">Istio</h2>
+<h3 id="一介绍">一、介绍</h3>
+<p>Istio 是一个服务网格（Service Mesh），主要用于管理 Kubernetes 集群内部服务之间的通信。</p>
+<p>核心能力：</p>
+<ul>
+<li>流量管理：路由、灰度发布、金丝雀发布、故障注入。</li>
+<li>安全管理：mTLS、身份认证、授权策略。</li>
+<li>可观测性：Prometheus、Grafana、Jaeger、Kiali。</li>
+<li>流量治理：限流、超时、重试、熔断。</li>
+<li>网络控制：服务入口、出口流量、访问控制。</li>
+</ul>
+<p>Istio 主要分为两个部分：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>istiod</td>
+<td>控制平面，管理配置、服务发现、证书和流量策略</td>
+</tr>
+<tr>
+<td>Envoy</td>
+<td>数据平面，代理服务之间的网络流量</td>
+</tr>
+<tr>
+<td>Ingress Gateway</td>
+<td>管理集群外部进入集群的流量</td>
+</tr>
+<tr>
+<td>Egress Gateway</td>
+<td>管理集群内部访问外部服务的流量</td>
+</tr>
+<tr>
+<td>Istio CNI</td>
+<td>可选组件，负责 Pod 网络流量重定向配置</td>
+</tr>
+</tbody>
+</table>
+<p><strong>控制平面与数据平面</strong></p>
+<pre tabindex="0"><code>                  Kubernetes Cluster
+┌────────────────────────────────────────────────────┐
+│                                                    │
+│                 Control Plane                      │
+│  ┌──────────────────────────────────────────────┐  │
+│  │                   istiod                     │  │
+│  │                                              │  │
+│  │  Pilot       Certificate Authority           │  │
+│  │  xDS         Security                         │  │
+│  └──────────────────────┬───────────────────────┘  │
+│                         │ xDS                      │
+│                         ▼                          │
+│                  Data Plane                        │
+│                                                    │
+│  ┌────────────────┐       ┌────────────────┐       │
+│  │ Namespace A    │       │ Namespace B    │       │
+│  │                │       │                │       │
+│  │ ┌────────────┐ │       │ ┌────────────┐ │       │
+│  │ │ Service A  │ │       │ │ Service B  │ │       │
+│  │ └─────┬──────┘ │       │ └─────┬──────┘ │       │
+│  │       │        │       │       │        │       │
+│  │    ┌──▼───┐    │       │    ┌──▼───┐    │       │
+│  │    │Envoy │◄───┼───────┼───►│Envoy │    │       │
+│  │    └──────┘    │       │    └──────┘    │       │
+│  └────────────────┘       └────────────────┘       │
+│                                                    │
+│  ┌──────────────────────────────────────────────┐  │
+│  │ Gateway: Ingress / Egress                    │  │
+│  └──────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────┘
+</code></pre><h3 id="二部署">二、部署</h3>
+<p><strong>部署方案选择</strong></p>
+<p>Istio 支持两种主要数据平面模式：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>说明</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sidecar</td>
+<td>每个业务 Pod 注入 Envoy</td>
+<td>通用生产环境</td>
+</tr>
+<tr>
+<td>Ambient</td>
+<td>使用节点级 ztunnel，按需使用 waypoint</td>
+<td>降低 Sidecar 资源开销</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1helm">1、helm</h3>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm repo add istio https://blob.istio.io/istio-release/charts
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">helm repo update
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">查看各个组件配置：
+</span></span><span class="line"><span class="cl">helm show values istio/base
+</span></span><span class="line"><span class="cl">helm show values istio/istiod
+</span></span><span class="line"><span class="cl">helm show values istio/gateway
+</span></span><span class="line"><span class="cl">helm show values istio/cni
+</span></span><span class="line"><span class="cl">helm show values istio/ztunnel
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># istio-base</span>
+</span></span><span class="line"><span class="cl">helm upgrade --install istio-base istio/base <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --namespace istio-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --wait
+</span></span></code></pre></div><p><strong>安装 istiod</strong></p>
+<p><code>istiod</code> 是 Istio 的控制平面，负责：</p>
+<ul>
+<li>Kubernetes 服务发现。</li>
+<li>Envoy 配置下发（xDS）。</li>
+<li>Sidecar 注入。</li>
+<li>mTLS 证书签发和管理。</li>
+<li>流量规则配置。</li>
+</ul>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># istiod-values.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">pilot</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">replicaCount</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">resources</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">requests</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l">200m</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l">512Mi</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">limits</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;2&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l">2Gi</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">meshConfig</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">accessLogFile</span><span class="p">:</span><span class="w"> </span><span class="l">/dev/stdout</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">accessLogEncoding</span><span class="p">:</span><span class="w"> </span><span class="l">JSON</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enableTracing</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">defaultConfig</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">holdApplicationUntilProxyStarts</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">global</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">logging</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;default:info&#34;</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm upgrade --install istiod istio/istiod <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --namespace istio-system <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version <span class="s2">&#34;</span><span class="nv">$ISTIO_VERSION</span><span class="s2">&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -f istiod-values.yaml <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --wait
+</span></span></code></pre></div><p><strong>Ingress Gateway</strong></p>
+<p>Ingress Gateway 负责集群外部流量进入 Kubernetes 集群。</p>
+<pre tabindex="0"><code>              Internet
+                  |
+                  |
+            LoadBalancer
+                  |
+                  ▼
+          Istio IngressGateway
+                  |
+                Envoy
+                  |
+                  ▼
+             VirtualService
+                  |
+                  ▼
+             Kubernetes
+                  |
+                  ▼
+             Service
+                  |
+                  ▼
+             Application
+</code></pre><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># gateway-values.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">service</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">LoadBalancer</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">replicaCount</span><span class="p">:</span><span class="w"> </span><span class="m">2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">resources</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">requests</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l">100m</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l">128Mi</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">limits</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;1&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l">512Mi</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">autoscaling</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">minReplicas</span><span class="p">:</span><span class="w"> </span><span class="m">2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">maxReplicas</span><span class="p">:</span><span class="w"> </span><span class="m">5</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">targetCPUUtilizationPercentage</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm upgrade --install istio-ingressgateway istio/gateway <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --namespace istio-ingress <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version <span class="s2">&#34;</span><span class="nv">$ISTIO_VERSION</span><span class="s2">&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -f gateway-values.yaml <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --wait
+</span></span></code></pre></div><p><strong>Egress Gateway(可选)</strong></p>
+<p>Egress Gateway 用于统一管理集群访问外部网络的流量。</p>
+<pre tabindex="0"><code>helm upgrade --install istio-egressgateway istio/gateway \
+  --namespace istio-egress \
+  --set service.type=ClusterIP \
+  --wait
+</code></pre><p>后续通过 <code>Gateway</code>、<code>ServiceEntry</code> 和 <code>VirtualService</code> 配置出口流量。</p>
+<p><strong>Sidecar 自动注入</strong></p>
+<p>默认情况下，Kubernetes Pod 不会自动运行 Envoy，需要开启 Sidecar 注入</p>
+<pre tabindex="0"><code>kubectl label namespace demo istio-injection=enabled
+</code></pre><h3 id="2流量管理">2、流量管理</h3>
+<p>Istio 流量管理的核心资源：</p>
+<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway</td>
+<td>管理入口/出口监听端口和协议</td>
+</tr>
+<tr>
+<td>VirtualService</td>
+<td>定义路由规则</td>
+</tr>
+<tr>
+<td>DestinationRule</td>
+<td>定义目标服务的子集和负载均衡策略</td>
+</tr>
+<tr>
+<td>ServiceEntry</td>
+<td>将集群外部服务注册到 Istio</td>
+</tr>
+<tr>
+<td>Sidecar</td>
+<td>控制代理可见的服务范围</td>
+</tr>
+</tbody>
+</table>
+<p>其中，<code>VirtualService</code> 负责决定请求发往哪里，<code>DestinationRule</code> 负责定义目标服务的策略</p>
+<p><strong>VirtualService 基本路由</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">VirtualService</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">httpbin.demo.svc.cluster.local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">http</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">route</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">destination</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin.demo.svc.cluster.local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="m">8000</span><span class="w">
+</span></span></span></code></pre></div><p><strong>金丝雀发布</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 假设有两个版本：</span>
+</span></span><span class="line"><span class="cl">httpbin-v1
+</span></span><span class="line"><span class="cl">httpbin-v2
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Deployment 的标签：</span>
+</span></span><span class="line"><span class="cl">labels:
+</span></span><span class="line"><span class="cl">  app: httpbin
+</span></span><span class="line"><span class="cl">  version: v1
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 第二个版本：</span>
+</span></span><span class="line"><span class="cl">labels:
+</span></span><span class="line"><span class="cl">  app: httpbin
+</span></span><span class="line"><span class="cl">  version: v2
+</span></span><span class="line"><span class="cl">  
+</span></span><span class="line"><span class="cl"><span class="c1"># 创建 httpbin-destination.yaml：</span>
+</span></span><span class="line"><span class="cl">apiVersion: networking.istio.io/v1
+</span></span><span class="line"><span class="cl">kind: DestinationRule
+</span></span><span class="line"><span class="cl">metadata:
+</span></span><span class="line"><span class="cl">  name: httpbin
+</span></span><span class="line"><span class="cl">  namespace: demo
+</span></span><span class="line"><span class="cl">spec:
+</span></span><span class="line"><span class="cl">  host: httpbin.demo.svc.cluster.local
+</span></span><span class="line"><span class="cl">  subsets:
+</span></span><span class="line"><span class="cl">    - name: v1
+</span></span><span class="line"><span class="cl">      labels:
+</span></span><span class="line"><span class="cl">        version: v1
+</span></span><span class="line"><span class="cl">    - name: v2
+</span></span><span class="line"><span class="cl">      labels:
+</span></span><span class="line"><span class="cl">        version: v2
+</span></span><span class="line"><span class="cl">        
+</span></span><span class="line"><span class="cl"><span class="c1"># 创建 httpbin-canary.yaml</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">apiVersion: networking.istio.io/v1
+</span></span><span class="line"><span class="cl">kind: VirtualService
+</span></span><span class="line"><span class="cl">metadata:
+</span></span><span class="line"><span class="cl">  name: httpbin
+</span></span><span class="line"><span class="cl">  namespace: demo
+</span></span><span class="line"><span class="cl">spec:
+</span></span><span class="line"><span class="cl">  hosts:
+</span></span><span class="line"><span class="cl">    - httpbin.demo.svc.cluster.local
+</span></span><span class="line"><span class="cl">  http:
+</span></span><span class="line"><span class="cl">    - route:
+</span></span><span class="line"><span class="cl">        - destination:
+</span></span><span class="line"><span class="cl">            host: httpbin.demo.svc.cluster.local
+</span></span><span class="line"><span class="cl">            subset: v1
+</span></span><span class="line"><span class="cl">            port:
+</span></span><span class="line"><span class="cl">              number: <span class="m">8000</span>
+</span></span><span class="line"><span class="cl">          weight: <span class="m">90</span>
+</span></span><span class="line"><span class="cl">        - destination:
+</span></span><span class="line"><span class="cl">            host: httpbin.demo.svc.cluster.local
+</span></span><span class="line"><span class="cl">            subset: v2
+</span></span><span class="line"><span class="cl">            port:
+</span></span><span class="line"><span class="cl">              number: <span class="m">8000</span>
+</span></span><span class="line"><span class="cl">          weight: <span class="m">10</span>
+</span></span></code></pre></div><p><strong>基于 Header 的灰度发布</strong></p>
+<p>例如只有请求头包含 <code>x-canary: true</code> 的请求才访问 v2：</p>
+<p>```yaml`
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+name: httpbin
+namespace: demo
+spec:
+hosts:
+- httpbin.demo.svc.cluster.local
+http:
+- match:
+- headers:
+x-canary:
+exact: &ldquo;true&rdquo;
+route:
+- destination:
+host: httpbin.demo.svc.cluster.local
+subset: v2
+port:
+number: 8000</p>
+<pre><code>- route:
+    - destination:
+        host: httpbin.demo.svc.cluster.local
+        subset: v1
+        port:
+          number: 8000
+</code></pre>
+<pre tabindex="0"><code></code></pre><p>curl -H &ldquo;x-canary: true&rdquo; <a href="http://httpbin.demo.svc.cluster.local:8000/get" target="_blank" rel="noopener noreffer ">http://httpbin.demo.svc.cluster.local:8000/get</a></p>
+<pre tabindex="0"><code>
+**超时控制**
+
+```yaml
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: httpbin
+  namespace: demo
+spec:
+  hosts:
+    - httpbin.demo.svc.cluster.local
+  http:
+    - timeout: 3s
+      route:
+        - destination:
+            host: httpbin.demo.svc.cluster.local
+            port:
+              number: 8000
+</code></pre><p><strong>重试机制</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">VirtualService</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">httpbin.demo.svc.cluster.local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">http</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">retries</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">attempts</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">perTryTimeout</span><span class="p">:</span><span class="w"> </span><span class="l">2s</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">retryOn</span><span class="p">:</span><span class="w"> </span><span class="l">connect-failure,reset,503</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">route</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">destination</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin.demo.svc.cluster.local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="m">8000</span><span class="w">
+</span></span></span></code></pre></div><p>重试需要结合业务幂等性设计，避免对非幂等操作造成重复执行。</p>
+<p><strong>熔断与负载均衡</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># 创建 httpbin-destination.yaml：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">DestinationRule</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin.demo.svc.cluster.local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">trafficPolicy</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">loadBalancer</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">simple</span><span class="p">:</span><span class="w"> </span><span class="l">LEAST_REQUEST</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">connectionPool</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">tcp</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">maxConnections</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">http</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">http1MaxPendingRequests</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">http2MaxRequests</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">outlierDetection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">consecutive5xxErrors</span><span class="p">:</span><span class="w"> </span><span class="m">5</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l">10s</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">baseEjectionTime</span><span class="p">:</span><span class="w"> </span><span class="l">30s</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">maxEjectionPercent</span><span class="p">:</span><span class="w"> </span><span class="m">50</span><span class="w">
+</span></span></span></code></pre></div><p>说明：</p>
+<ul>
+<li><code>LEAST_REQUEST</code>：优先选择当前请求较少的实例。</li>
+<li><code>maxConnections</code>：限制连接池连接数。</li>
+<li><code>http1MaxPendingRequests</code>：限制等待中的 HTTP/1 请求。</li>
+<li><code>outlierDetection</code>：异常实例驱逐。</li>
+</ul>
+<p>注意：熔断并不等于全局限流。需要全局限流时，应结合外部授权服务或专门的限流组件。</p>
+<p><strong>故障注入</strong></p>
+<p>用于测试微服务的容错能力：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">VirtualService</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">httpbin.demo.svc.cluster.local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">http</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">fault</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">delay</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">percentage</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="m">50</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">fixedDelay</span><span class="p">:</span><span class="w"> </span><span class="l">5s</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">route</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">destination</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin.demo.svc.cluster.local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="m">8000</span><span class="w">
+</span></span></span></code></pre></div><p>上述配置会让约 50% 的匹配请求延迟 5 秒。</p>
+<p>仅建议在测试环境或明确限定范围的演练环境使用。</p>
+<h4 id="3istio-ingress-gateway-入口流量管理">3、Istio Ingress Gateway 入口流量管理</h4>
+<p>Gateway 负责监听外部流量，例如 HTTP 80 和 HTTPS 443。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">demo-gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">istio</span><span class="p">:</span><span class="w"> </span><span class="l">ingressgateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">servers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">port</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="m">80</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">http</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">HTTP</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">hosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s2">&#34;httpbin.example.com&#34;</span><span class="w">
+</span></span></span></code></pre></div><h4 id="4egress-gateway-出口流量控制">4、Egress Gateway 出口流量控制</h4>
+<p>Istio 不仅可以控制外部访问集群，还可以控制集群内部访问外部服务。</p>
+<pre tabindex="0"><code>              Kubernetes Cluster
+┌─────────────────────────────────────┐
+│                                     │
+│  ┌──────────────┐                   │
+│  │ Application  │                   │
+│  └──────┬───────┘                   │
+│         │                           │
+│         ▼                           │
+│  ┌──────────────┐                   │
+│  │ Envoy Sidecar│                   │
+│  └──────┬───────┘                   │
+│         │                           │
+│         ▼                           │
+│  ┌──────────────┐                   │
+│  │ EgressGateway│                   │
+│  └──────┬───────┘                   │
+│         │                           │
+└─────────┼───────────────────────────┘
+          │
+          ▼
+    External API
+    api.example.com
+</code></pre><p><strong>配置 ServiceEntry</strong></p>
+<p>例如允许访问外部 API：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># 例如允许访问外部 API：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">ServiceEntry</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">external-api</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">api.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">location</span><span class="p">:</span><span class="w"> </span><span class="l">MESH_EXTERNAL</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="m">443</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">https</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">HTTPS</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">resolution</span><span class="p">:</span><span class="w"> </span><span class="l">DNS</span><span class="w">
+</span></span></span></code></pre></div><p>限制外部服务访问</p>
+<p>修改 Istio MeshConfig：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">meshConfig</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">outboundTrafficPolicy</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">REGISTRY_ONLY</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>helm upgrade istiod istio/istiod \
+  -n istio-system \
+  --version &#34;$ISTIO_VERSION&#34; \
+  -f istiod-values.yaml \
+  --set meshConfig.outboundTrafficPolicy.mode=REGISTRY_ONLY \
+  --wait
+</code></pre><p><code>REGISTRY_ONLY</code> 表示只允许代理识别和注册的外部目的地通过。</p>
+<p>注意：</p>
+<ul>
+<li>DNS 解析不代表流量已被允许。</li>
+<li>需要提前注册业务依赖的外部域名。</li>
+<li>需要验证 DNS、TCP、TLS 和代理转发行为。</li>
+<li>不要直接在生产集群启用后再逐步排查，否则可能导致第三方 API、镜像代理和外部数据库连接中断。</li>
+</ul>
+<p><strong>Egress Gateway 路由</strong></p>
+<p>先配置 Gateway：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">external-gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">istio-system</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">istio</span><span class="p">:</span><span class="w"> </span><span class="l">egressgateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">servers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">port</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="m">443</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">https</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">HTTPS</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">hosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="l">api.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">tls</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">PASSTHROUGH</span><span class="w">
+</span></span></span></code></pre></div><p>再配置 VirtualService：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">VirtualService</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">external-api</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">api.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">gateways</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">mesh</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">istio-system/external-gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">tls</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">match</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">gateways</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="l">mesh</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="m">443</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">sniHosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="l">api.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">route</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">destination</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l">istio-egressgateway.istio-egress.svc.cluster.local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="m">443</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">match</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">gateways</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="l">istio-system/external-gateway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="m">443</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">sniHosts</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="l">api.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">route</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">destination</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l">api.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="m">443</span><span class="w">
+</span></span></span></code></pre></div><p>这里使用 TLS Passthrough，出口 Gateway 根据 SNI 转发 TLS 流量，不解密 HTTPS。</p>
+<p>生产使用时，还需要配合 DestinationRule 配置 Gateway 与外部服务之间的 TLS 连接，并根据 Gateway 实际 Service 端口及部署命名空间调整配置。</p>
+<h3 id="三istio-安全管理">三、Istio 安全管理</h3>
+<p>Istio 的安全管理主要分为：</p>
+<p>1）PeerAuthentication：服务之间的 mTLS。</p>
+<p>2）RequestAuthentication：JWT 身份认证。</p>
+<p>3）AuthorizationPolicy：访问授权。</p>
+<p>4）DestinationRule：客户端 TLS 策略。</p>
+<p><strong>开启全局 mTLS</strong></p>
+<p>默认情况下，Istio 通常使用 PERMISSIVE 模式，允许明文和 mTLS 流量。</p>
+<p>生产环境可以切换到 STRICT。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># mtls.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">security.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">PeerAuthentication</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">default</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">istio-system</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">mtls</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">STRICT</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>Service A                         Service B
+┌──────────────┐                 ┌──────────────┐
+│ Application  │                 │ Application  │
+└──────┬───────┘                 └──────┬───────┘
+       │                                │
+       ▼                                ▼
+┌──────────────┐    mTLS        ┌──────────────┐
+│ Envoy Proxy  │◄──────────────►│ Envoy Proxy  │
+└──────────────┘                └──────────────┘
+       │                                │
+       ▼                                ▼
+    Identity                         Identity
+</code></pre><p>Istio 自动管理工作负载证书的签发和轮换。</p>
+<p><strong>AuthorizationPolicy 访问控制</strong></p>
+<p>例如只允许 <code>frontend</code> 服务访问 <code>httpbin</code>。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">security.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">AuthorizationPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin-policy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l">ALLOW</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">from</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">source</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">principals</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="l">cluster.local/ns/demo/sa/frontend</span><span class="w">
+</span></span></span></code></pre></div><p>这里使用 ServiceAccount 身份，而不是 IP 地址进行授权。</p>
+<p>创建 frontend ServiceAccount：</p>
+<pre tabindex="0"><code>apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: frontend
+  namespace: demo
+</code></pre><p>Frontend Deployment 中配置：</p>
+<pre tabindex="0"><code>spec:
+  template:
+    spec:
+      serviceAccountName: frontend
+</code></pre><p>注意：一旦某个工作负载存在 ALLOW 策略，未匹配规则的请求会被拒绝。需要提前规划其他调用方。</p>
+<p><strong>JWT 身份认证</strong></p>
+<p>创建 RequestAuthentication：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">security.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">RequestAuthentication</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">jwt-auth</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">jwtRules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">issuer</span><span class="p">:</span><span class="w"> </span><span class="l">https://auth.example.com</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">jwksUri</span><span class="p">:</span><span class="w"> </span><span class="l">https://auth.example.com/.well-known/jwks.json</span><span class="w">
+</span></span></span></code></pre></div><p>RequestAuthentication 主要负责验证 JWT 的有效性。</p>
+<p>如果还需要强制请求必须携带 JWT，需要添加 AuthorizationPolicy：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">security.istio.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">AuthorizationPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">require-jwt</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">demo</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">httpbin</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l">ALLOW</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">from</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">source</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">requestPrincipals</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s2">&#34;*&#34;</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>Client
+  |
+  ▼
+Envoy
+  |
+  ├── JWT 验证
+  |
+  ├── 身份授权
+  |
+  ▼
+Application
+</code></pre><p><strong>Istio 可观测性-Kiali</strong></p>
+<p>Kiali 用于展示服务拓扑、请求流量和错误情况。</p>
+<p>可以使用 Helm 部署 Kiali Server，但需要先配置 Kiali Operator 或其他受支持的安装方式。</p>
+<pre tabindex="0"><code>frontend ──► user-service
+    │              │
+    │              ▼
+    └──────────► order-service
+                   │
+                   ▼
+                postgres
+</code></pre><p><strong>Istio 与 Kubernetes NetworkPolicy / Cilium</strong></p>
+<p>这是生产部署时特别需要注意的部分。</p>
+<p>Istio 和 Cilium 并不是相互替代的组件。</p>
+<p>它们负责的网络层次不同：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>Istio</th>
+<th>Cilium</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L3/L4 网络控制</td>
+<td>部分支持</td>
+<td>强项</td>
+</tr>
+<tr>
+<td>L7 HTTP 路由</td>
+<td>强项</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>服务间 mTLS</td>
+<td>支持</td>
+<td>可通过其他机制实现</td>
+</tr>
+<tr>
+<td>灰度发布</td>
+<td>支持</td>
+<td>不属于主要用途</td>
+</tr>
+<tr>
+<td>流量重试</td>
+<td>支持</td>
+<td>不属于主要用途</td>
+</tr>
+<tr>
+<td>服务身份认证</td>
+<td>支持</td>
+<td>支持基于身份的网络策略</td>
+</tr>
+<tr>
+<td>NetworkPolicy</td>
+<td>不替代 Kubernetes NetworkPolicy</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>eBPF</td>
+<td>不依赖 eBPF</td>
+<td>核心技术</td>
+</tr>
+</tbody>
+</table>
+<pre tabindex="0"><code>                   Internet
+                       |
+                       ▼
+                Cilium / LB
+                       |
+                       ▼
+              Istio Ingress Gateway
+                       |
+                       ▼
+                 VirtualService
+                       |
+                       ▼
+                 Cilium Network
+                       |
+          ┌────────────┴────────────┐
+          ▼                         ▼
+     Frontend                    Backend
+          │                         │
+       Envoy                      Envoy
+          │                         │
+          └────────── mTLS ─────────┘
+                       |
+                       ▼
+                 Database Service
+</code></pre><p>建议职责：</p>
+<ul>
+<li>Cilium：负责 Pod 网络、IPAM、L3/L4 策略、NetworkPolicy。</li>
+<li>Istio：负责服务之间的 L7 流量管理、mTLS、服务身份和灰度发布。</li>
+<li>Ingress Gateway：负责 HTTP/HTTPS 入口流量。</li>
+<li>Egress Gateway：负责需要统一管控的出口流量。</li>
+</ul>
+<h3 id="四ambient">四、Ambient</h3>
+<p><strong>Ambient Mesh 是 Istio 提供的一种无 Sidecar 服务网格模式（Sidecar-less Service Mesh）。</strong></p>
+<p>它最大的变化是：不再要求每个业务 Pod 注入一个 Envoy Sidecar，而是将服务网格的数据平面能力下沉到 Kubernetes 节点级别，通过 <code>ztunnel</code> 和 <code>Waypoint Proxy</code> 实现流量转发、安全认证和 L7 流量治理。</p>
+<h4 id="1ambient-mesh-是什么">1、Ambient Mesh 是什么？</h4>
+<p>传统 Istio Sidecar 模式：</p>
+<pre tabindex="0"><code>Namespace: app
+┌──────────────────────────────┐
+│ Pod A                        │
+│ ┌──────────┐  ┌────────────┐ │
+│ │ App      │  │ Envoy      │ │
+│ │          │  │ Sidecar    │ │
+│ └──────────┘  └────────────┘ │
+└──────────────────────────────┘
+
+┌──────────────────────────────┐
+│ Pod B                        │
+│ ┌──────────┐  ┌────────────┐ │
+│ │ App      │  │ Envoy      │ │
+│ │          │  │ Sidecar    │ │
+│ └──────────┘  └────────────┘ │
+└──────────────────────────────┘
+</code></pre><p>每个 Pod 都需要运行 Envoy。</p>
+<p>Ambient 模式：</p>
+<pre tabindex="0"><code>Namespace: app
+┌──────────────────────────────┐
+│ Pod A                        │
+│ ┌──────────────────────────┐ │
+│ │ App                      │ │
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+
+┌──────────────────────────────┐
+│ Pod B                        │
+│ ┌──────────────────────────┐ │
+│ │ App                      │ │
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+
+              │
+              ▼
+       Node-level Proxy
+          ztunnel
+              │
+              ▼
+       Waypoint Proxy
+        (按需部署)
+</code></pre><p>Ambient 的核心设计：</p>
+<ul>
+<li>ztunnel：节点级 L4 代理，负责安全、身份认证和 TCP 转发。</li>
+<li>Waypoint：按需部署的 Envoy L7 代理，负责 HTTP、gRPC 路由和高级流量治理。</li>
+<li>Istiod：继续负责控制平面、配置下发和证书管理。</li>
+<li>Istio CNI：负责配置 Pod 流量重定向。</li>
+</ul>
+<p><strong>最重要的区别：Sidecar 是每个 Pod 一个代理；Ambient 是每个节点共享 ztunnel，需要 L7 能力时再部署 Waypoint。</strong></p>
+<h4 id="2ztunnel">2、ztunnel</h4>
+<p>ztunnel 全称 Zero Trust Tunnel，是 Ambient Mesh 的 L4 代理。</p>
+<p>它使用 Rust 开发，不是 Envoy 的一个 Sidecar 变体。</p>
+<p>主要职责：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L4 代理</td>
+<td>TCP 流量转发</td>
+</tr>
+<tr>
+<td>mTLS</td>
+<td>服务之间双向 TLS 加密</td>
+</tr>
+<tr>
+<td>身份认证</td>
+<td>根据 Kubernetes ServiceAccount 识别工作负载</td>
+</tr>
+<tr>
+<td>安全策略</td>
+<td>执行 L4 级访问授权</td>
+</tr>
+<tr>
+<td>流量重定向</td>
+<td>接管需要进入 Mesh 的流量</td>
+</tr>
+<tr>
+<td>连接管理</td>
+<td>维护工作负载间的安全连接</td>
+</tr>
+</tbody>
+</table>
+<p>ztunnel 采用 DaemonSet 部署。</p>
+<pre tabindex="0"><code>Kubernetes Cluster
+
+Node 1                         Node 2
+┌────────────────────┐        ┌────────────────────┐
+│                    │        │                    │
+│  ┌──────────────┐  │        │  ┌──────────────┐  │
+│  │ App Pod A    │  │        │  │ App Pod B    │  │
+│  └──────┬───────┘  │        │  └──────┬───────┘  │
+│         │          │        │         │          │
+│         ▼          │        │         ▼          │
+│  ┌──────────────┐  │        │  ┌──────────────┐  │
+│  │   ztunnel    │◄─┼────────┼─►│   ztunnel    │  │
+│  └──────────────┘  │  mTLS  │  └──────────────┘  │
+│                    │        │                    │
+└────────────────────┘        └────────────────────┘
+</code></pre><p>注意：ztunnel 不是每个 Pod 单独运行，而是每个节点运行一个实例。它为节点上的工作负载提供数据平面代理能力。</p>
+<h4 id="3waypoint-proxy">3、Waypoint Proxy</h4>
+<p>Waypoint 是基于 Envoy 的 L7 代理。</p>
+<p>ztunnel 负责 L4，Waypoint 负责更高级的 L7 功能。</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>ztunnel</th>
+<th>Waypoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TCP 转发</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>mTLS</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>工作负载身份</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>L4 授权</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>HTTP 路由</td>
+<td>不负责</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>Header 匹配</td>
+<td>不负责</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>HTTP 灰度发布</td>
+<td>不负责</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>HTTP 超时</td>
+<td>不负责</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>HTTP 重试</td>
+<td>不负责</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>HTTP 故障注入</td>
+<td>不负责</td>
+<td>支持</td>
+</tr>
+</tbody>
+</table>
+<p>Waypoint 可以按 Namespace 或 Service 等范围部署，不需要每个业务 Pod 一个代理。</p>
+<pre tabindex="0"><code>                  Istiod
+                     │
+                     │ xDS
+                     ▼
+              ┌──────────────┐
+              │ Waypoint     │
+              │ Envoy Proxy  │
+              └──────┬───────┘
+                     │
+           ┌─────────┴─────────┐
+           ▼                   ▼
+       Service A           Service B
+           │                   │
+           ▼                   ▼
+        App Pod             App Pod
+</code></pre><p>Ambient 模式需要通过网络重定向将 Pod 的流量交给 ztunnel。</p>
+<p>Istio CNI 主要负责：</p>
+<ul>
+<li>配置 Pod 网络重定向。</li>
+<li>为 Ambient 工作负载设置流量拦截。</li>
+<li>避免业务 Pod 依赖传统的 <code>istio-init</code> Init Container。</li>
+<li>配合 ztunnel 实现数据平面流量接管。</li>
+</ul>
+<p>因此，Ambient 并不是完全不需要网络代理，而是把代理从 Pod 内部移到了节点级别。</p>
+<h4 id="4ambient-流量转发原理">4、Ambient 流量转发原理</h4>
+<p>Ambient 的核心技术是 <strong>HBONE（HTTP-Based Overlay Network Environment）</strong>。</p>
+<p>HBONE 是 Istio 用来在代理之间建立安全隧道的传输机制，通常基于 HTTP CONNECT 和 mTLS。</p>
+<p><strong>同节点通信</strong></p>
+<p>假设 Pod A 和 Pod B 位于同一个 Kubernetes Node：</p>
+<pre tabindex="0"><code>Node 1
+┌──────────────────────────────────────────┐
+│                                          │
+│  ┌─────────────┐       ┌─────────────┐   │
+│  │   Pod A     │       │   Pod B     │   │
+│  │             │       │             │   │
+│  │ Application│       │ Application │   │
+│  └──────┬──────┘       └──────▲──────┘   │
+│         │                     │          │
+│         ▼                     │          │
+│  ┌───────────────────────────────────┐   │
+│  │             ztunnel               │   │
+│  │                                   │   │
+│  │       L4 Proxy + mTLS             │   │
+│  └───────────────────────────────────┘   │
+│                                          │
+└──────────────────────────────────────────┘
+</code></pre><p>流量路径：</p>
+<ol>
+<li>Pod A 发起 TCP 请求。</li>
+<li>Istio CNI 将流量重定向到本节点 ztunnel。</li>
+<li>ztunnel 根据目标工作负载身份和服务信息确定转发路径。</li>
+<li>通过安全传输连接目标工作负载。</li>
+<li>目标端 ztunnel 将请求交给 Pod B。</li>
+</ol>
+<p><strong>跨节点通信</strong></p>
+<pre tabindex="0"><code>                 Kubernetes Cluster
+
+ Node 1                                  Node 2
+┌──────────────────────┐             ┌──────────────────────┐
+│                      │             │                      │
+│  ┌──────────────┐    │             │  ┌──────────────┐    │
+│  │ Pod A        │    │             │  │ Pod B        │    │
+│  └──────┬───────┘    │             │  └──────▲───────┘    │
+│         │            │             │         │            │
+│         ▼            │             │         │            │
+│  ┌──────────────┐    │             │  ┌──────┴───────┐    │
+│  │   ztunnel    │    │             │  │   ztunnel    │    │
+│  └──────┬───────┘    │             │  └──────▲───────┘    │
+│         │            │             │         │            │
+└─────────┼────────────┘             └─────────┼────────────┘
+          │                                    │
+          └──────────── HBONE / mTLS ──────────┘
+</code></pre><p>跨节点时，两个 ztunnel 通过 HBONE 隧道传输流量。</p>
+<p>默认使用端口：</p>
+<pre tabindex="0"><code>15008/TCP
+</code></pre><p>这个端口需要在节点网络和相关网络策略中允许必要的通信。</p>
+<p><strong>使用 Waypoint 的通信</strong></p>
+<p>当目标服务需要 HTTP 路由或 L7 授权时：</p>
+<pre tabindex="0"><code>Pod A
+  │
+  ▼
+Source ztunnel
+  │
+  │ HBONE
+  ▼
+Waypoint Envoy
+  │
+  ├── HTTP 路由
+  ├── Header 匹配
+  ├── JWT 验证
+  ├── AuthorizationPolicy
+  ├── 重试和超时
+  │
+  │ HBONE
+  ▼
+Destination ztunnel
+  │
+  ▼
+Pod B
+</code></pre><p>Waypoint 主要负责目标工作负载的 L7 流量治理。它独立于业务 Pod 部署和扩缩容。</p>
+<h3 id="五ambient-与-sidecar-对比">五、Ambient 与 Sidecar 对比**</h3>
+<p>这是选择 Istio 部署模式时最重要的参考。</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>Sidecar</th>
+<th>Ambient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代理</td>
+<td>Envoy</td>
+<td>ztunnel + 可选 Envoy</td>
+</tr>
+<tr>
+<td>部署方式</td>
+<td>每个 Pod 注入</td>
+<td>节点级 DaemonSet</td>
+</tr>
+<tr>
+<td>L4 mTLS</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>L4 授权</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>L7 流量治理</td>
+<td>Sidecar Envoy</td>
+<td>Waypoint Envoy</td>
+</tr>
+<tr>
+<td>业务 Pod 重启</td>
+<td>注入时需要</td>
+<td>加入 Mesh 通常不需要</td>
+</tr>
+<tr>
+<td>资源消耗</td>
+<td>每个 Pod 都有代理</td>
+<td>L4 代理共享</td>
+</tr>
+<tr>
+<td>代理升级</td>
+<td>可能涉及业务 Pod 重建</td>
+<td>可独立升级</td>
+</tr>
+<tr>
+<td>CNI 依赖</td>
+<td>可选 Istio CNI</td>
+<td>必须使用 Istio CNI</td>
+</tr>
+<tr>
+<td>故障影响范围</td>
+<td>单 Pod Sidecar</td>
+<td>节点 ztunnel 或共享 Waypoint</td>
+</tr>
+</tbody>
+</table>
+<p><strong>资源消耗区别</strong></p>
+<p>假设：</p>
+<ul>
+<li>Kubernetes 有 5 个节点。</li>
+<li>集群运行 100 个业务 Pod。</li>
+<li>Sidecar 每个 Pod 一个 Envoy。</li>
+<li>Ambient 每个节点一个 ztunnel。</li>
+<li>另外有 3 个 Namespace 使用 Waypoint。</li>
+</ul>
+<p>Ambient 的优势在于减少重复的 L4 代理开销，但 Waypoint 本身仍然需要 CPU 和内存，不能简单认为 Ambient 没有代理资源成本。</p>
+</div><div class="post-footer" id="post-footer">
+    <div class="post-info">
+        <div class="post-info-line">
+            <div class="post-info-mod">
+                <span>Updated on 2026-11-29</span>
+            </div></div>
+        <div class="post-info-line">
+            <div class="post-info-md"></div>
+            <div class="post-info-share">
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-info-more">
+        <section class="post-tags"><i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/istio/">istio</a></section>
+        <section>
+            <span><a href="javascript:void(0);" onclick="window.history.back();">Back</a></span>&nbsp;|&nbsp;<span><a href="/">Home</a></span>
+        </section>
+    </div>
+
+    <div class="post-nav"><a href="/posts/2026-11-28-kube-vip/" class="prev" rel="prev" title="kube-vip"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>kube-vip</a>
+            <a href="/posts/2026-11-29-k8s-extend/" class="next" rel="next" title="k8s-extend">k8s-extend<i class="fas fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
+</div>
+</article></div>
+            </main><footer class="footer">
+        <div class="footer-container"><div class="footer-line">
+                </div><div class="footer-line" itemscope itemtype="http://schema.org/CreativeWork"><span class="author" itemprop="copyrightHolder">&nbsp;<a href="/" target="_blank">serialt</a></span></div>
+        </div>
+    </footer></div>
+
+        <div id="fixed-buttons"><a href="#" id="back-to-top" class="fixed-button" title="Back to Top">
+                <i class="fas fa-arrow-up fa-fw" aria-hidden="true"></i>
+            </a><a href="#" id="view-comments" class="fixed-button" title="View Comments">
+                <i class="fas fa-comment fa-fw" aria-hidden="true"></i>
+            </a>
+        </div><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/autocomplete.js@0.38.1/dist/autocomplete.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lazysizes@5.3.2/lazysizes.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script><script type="text/javascript">window.config={"code":{"copyTitle":"Copy to clipboard","maxShownLines":80},"comment":{},"search":{"highlightTag":"em","lunrIndexURL":"/index.json","maxResultLength":10,"noResultsFound":"No results found","snippetLength":50,"type":"lunr"}};</script><script type="text/javascript" src="/js/theme.min.js"></script></body>
+</html>

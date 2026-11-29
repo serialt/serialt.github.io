@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noodp" />
+        <title>k8s-extend - Blog</title><meta name="Description" content="This is my cool site"><meta property="og:title" content="k8s-extend" />
+<meta property="og:description" content="K8s 调度机制 Kubernetes 调度（Scheduling）是 Kubernetes 核心机制之一，主要负责决定 Pod 应该运行在哪个 Node 节点上。 通常需要通过以下机制控制 Pod 的调度行为： 1）N" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://serialt.github.io/posts/2026-11-29-k8s-extend/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-11-29T11:45:27+08:00" />
+<meta property="article:modified_time" content="2026-11-29T11:45:27+08:00" /><meta property="og:site_name" content="Log" />
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="k8s-extend"/>
+<meta name="twitter:description" content="K8s 调度机制 Kubernetes 调度（Scheduling）是 Kubernetes 核心机制之一，主要负责决定 Pod 应该运行在哪个 Node 节点上。 通常需要通过以下机制控制 Pod 的调度行为： 1）N"/>
+<meta name="application-name" content="My cool site">
+<meta name="apple-mobile-web-app-title" content="My cool site"><meta name="theme-color" content="#ffffff"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2026-11-29-k8s-extend/" /><link rel="prev" href="https://serialt.github.io/posts/2026-11-29-istio/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"></noscript><link rel="preload" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></noscript><script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "BlogPosting",
+        "headline": "k8s-extend",
+        "inLanguage": "zh-CN",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https:\/\/serialt.github.io\/posts\/2026-11-29-k8s-extend\/"
+        },"genre": "posts","keywords": "k8s-extend","wordcount":  5389 ,
+        "url": "https:\/\/serialt.github.io\/posts\/2026-11-29-k8s-extend\/","datePublished": "2026-11-29T11:45:27+08:00","dateModified": "2026-11-29T11:45:27+08:00","publisher": {
+            "@type": "Organization",
+            "name": ""},"author": {
+                "@type": "Person",
+                "name": "serialt"
+            },"description": ""
+    }
+    </script></head>
+    <body data-header-desktop="fixed" data-header-mobile="auto"><script type="text/javascript">(window.localStorage && localStorage.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('theme', 'dark');</script>
+
+        <div id="mask"></div><div class="wrapper"><header class="desktop" id="header-desktop">
+    <div class="header-wrapper">
+        <div class="header-title">
+            <a href="/" title="Blog">记录</a>
+        </div>
+        <div class="menu">
+            <div class="menu-inner"><a class="menu-item" href="/posts/"> 文章 </a><a class="menu-item" href="/tags/"> 标签 </a><a class="menu-item" href="/categories/"> 分类 </a><span class="menu-item delimiter"></span><span class="menu-item search" id="search-desktop">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-desktop">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-desktop">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </span><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                    <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+                </a></div>
+        </div>
+    </div>
+</header><header class="mobile" id="header-mobile">
+    <div class="header-container">
+        <div class="header-wrapper">
+            <div class="header-title">
+                <a href="/" title="Blog">记录</a>
+            </div>
+            <div class="menu-toggle" id="menu-toggle-mobile">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="menu" id="menu-mobile"><div class="search-wrapper">
+                    <div class="search mobile" id="search-mobile">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-mobile">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-mobile">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+                        Cancel
+                    </a>
+                </div><a class="menu-item" href="/posts/" title="">文章</a><a class="menu-item" href="/tags/" title="">标签</a><a class="menu-item" href="/categories/" title="">分类</a><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+            </a></div>
+    </div>
+</header><div class="search-dropdown desktop">
+        <div id="search-dropdown-desktop"></div>
+    </div>
+    <div class="search-dropdown mobile">
+        <div id="search-dropdown-mobile"></div>
+    </div><main class="main">
+                <div class="container"><div class="toc" id="toc-auto">
+            <h2 class="toc-title">Contents</h2>
+            <div class="toc-content" id="toc-content-auto"></div>
+        </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">k8s-extend</h1><div class="post-meta">
+            <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/k8s-extend/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s-extend</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-11-29">2026-11-29</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;5389 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;11 minutes&nbsp;</div>
+        </div><div class="details toc" id="toc-static"  data-kept="">
+                <div class="details-summary toc-title">
+                    <span>Contents</span>
+                    <span><i class="details-icon fas fa-angle-right" aria-hidden="true"></i></span>
+                </div>
+                <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ul>
+    <li><a href="#k8s-调度机制">K8s 调度机制</a>
+      <ul>
+        <li><a href="#一nodeselector节点选择器">一、NodeSelector（节点选择器）</a></li>
+        <li><a href="#二nodeaffinity节点亲和性">二、NodeAffinity（节点亲和性）</a></li>
+        <li><a href="#三taints-和-tolerations污点与容忍">三、Taints 和 Tolerations（污点与容忍）</a></li>
+        <li><a href="#四pod亲和性">四、pod亲和性</a></li>
+        <li><a href="#五priorityclasspod-优先级">五、PriorityClass（Pod 优先级）</a></li>
+        <li><a href="#六nodename-和-schedulername">六、NodeName 和 SchedulerName</a></li>
+        <li><a href="#七daemonset-与污点容忍">七、DaemonSet 与污点容忍</a></li>
+        <li><a href="#八节点维护与调度管理">八、节点维护与调度管理</a></li>
+        <li><a href="#九调度策略对照表">九、调度策略对照表</a></li>
+        <li><a href="#十常见-pending-调度问题排查">十、常见 Pending 调度问题排查</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav></div>
+            </div><div class="content" id="content"><h2 id="k8s-调度机制">K8s 调度机制</h2>
+<p>Kubernetes 调度（Scheduling）是 Kubernetes 核心机制之一，主要负责决定 Pod 应该运行在哪个 Node 节点上。</p>
+<p>通常需要通过以下机制控制 Pod 的调度行为：</p>
+<p>1）<strong>NodeSelector</strong>：指定 Pod 只能调度到符合条件的节点1）。</p>
+<p>2）<strong>NodeAffinity</strong>：节点亲和性，支持强制和软性节点选择。</p>
+<p>3）<strong>PodAffinity</strong>：Pod 亲和性，让 Pod 尽量或必须与指定 Pod 部署在一起。</p>
+<p>4）<strong>PodAntiAffinity</strong>：Pod 反亲和性，让 Pod 分散部署在不同节点或拓扑域。</p>
+<p>5）<strong>Taints（污点）</strong>：给 Node 添加污点，限制 Pod 调度。</p>
+<p>6）<strong>Tolerations（容忍）</strong>：允许 Pod 调度到具有指定污点的 Node。</p>
+<p>7）<strong>TopologySpreadConstraints</strong>：拓扑分布约束，让 Pod 在节点、可用区等维度均匀分布。</p>
+<p>8）<strong>PriorityClass</strong>：Pod 优先级，影响调度队列和资源不足时的抢占行为。</p>
+<p>9）<strong>Pod Resource Requests</strong>：CPU、Memory 请求，影响节点资源匹配。</p>
+<p>10）<strong>Scheduling Gates</strong>：控制 Pod 何时允许进入调度流程</p>
+<p>简化流程</p>
+<pre tabindex="0"><code>Pod 创建
+   |
+   v
+进入 Scheduler 调度队列
+   |
+   v
+PreFilter
+   |
+   v
+Filter
+   |
+   +---- NodeSelector
+   +---- NodeAffinity
+   +---- Taints / Tolerations
+   +---- PodAffinity / AntiAffinity
+   +---- CPU / Memory
+   +---- Volume / Topology
+   |
+   v
+存在可用 Node？
+   |
+   +---- No ----&gt; Pending
+   |
+   v
+Score
+   |
+   +---- NodeAffinity
+   +---- PodAffinity
+   +---- ImageLocality
+   +---- 资源分配情况
+   |
+   v
+选择得分最高的 Node
+   |
+   v
+Bind
+   |
+   v
+Pod 运行
+</code></pre><h3 id="一nodeselector节点选择器">一、NodeSelector（节点选择器）</h3>
+<p>NodeSelector 是最简单的节点调度约束。</p>
+<p>通过 Node 的 Label 决定 Pod 可以运行在哪些节点。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1">### 给 Node 添加标签</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># 给节点设置环境标签</span>
+</span></span><span class="line"><span class="cl">kubectl label nodes k8s-node01 <span class="nv">env</span><span class="o">=</span>production
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 设置节点角色</span>
+</span></span><span class="line"><span class="cl">kubectl label nodes k8s-node01 node-role<span class="o">=</span>backend
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 设置硬件类型</span>
+</span></span><span class="line"><span class="cl">kubectl label nodes k8s-node02 <span class="nv">hardware</span><span class="o">=</span>ssd
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看节点标签</span>
+</span></span><span class="line"><span class="cl">kubectl get nodes --show-labels
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Pod 配置 NodeSelector</span>
+</span></span><span class="line"><span class="cl">apiVersion: v1
+</span></span><span class="line"><span class="cl">kind: Pod
+</span></span><span class="line"><span class="cl">metadata:
+</span></span><span class="line"><span class="cl">  name: nginx
+</span></span><span class="line"><span class="cl">spec:
+</span></span><span class="line"><span class="cl">  nodeSelector:
+</span></span><span class="line"><span class="cl">    env: production
+</span></span><span class="line"><span class="cl">    node-role: backend
+</span></span><span class="line"><span class="cl">  containers:
+</span></span><span class="line"><span class="cl">    - name: nginx
+</span></span><span class="line"><span class="cl">      image: nginx:1.29
+</span></span><span class="line"><span class="cl">      ports:
+</span></span><span class="line"><span class="cl">        - containerPort: <span class="m">80</span>
+</span></span></code></pre></div><p>含义：</p>
+<ul>
+<li><code>env=production</code> 必须满足。</li>
+<li><code>node-role=backend</code> 必须满足。</li>
+<li>两个条件之间是 AND 关系。</li>
+</ul>
+<p>如果没有符合条件的节点，Pod 会一直处于 Pending 状态。</p>
+<p><strong>适用场景：</strong></p>
+<ul>
+<li>区分生产和测试节点。</li>
+<li>将数据库部署到 SSD 节点。</li>
+<li>将 GPU 应用部署到 GPU 节点。</li>
+<li>将特定工作负载部署到指定节点池。</li>
+</ul>
+<p>局限：NodeSelector 只能进行精确匹配，不支持 In、NotIn、Gt、Lt 等复杂表达式。</p>
+<h3 id="二nodeaffinity节点亲和性">二、NodeAffinity（节点亲和性）</h3>
+<p>NodeAffinity 是 NodeSelector 的增强版本，可以实现更复杂的节点选择规则。</p>
+<p>支持两种策略：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>调度行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>requiredDuringSchedulingIgnoredDuringExecution</td>
+<td>硬性要求</td>
+<td>必须满足</td>
+</tr>
+<tr>
+<td>preferredDuringSchedulingIgnoredDuringExecution</td>
+<td>软性要求</td>
+<td>尽量满足</td>
+</tr>
+</tbody>
+</table>
+<p>注意：<code>IgnoredDuringExecution</code> 表示 Pod 运行期间，即使 Node 标签发生变化，也不会因为该亲和性规则自动驱逐 Pod。</p>
+<p><strong>NodeAffinity 操作符</strong></p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>含义</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In</td>
+<td>值属于指定列表</td>
+<td>env In [prod, test]</td>
+</tr>
+<tr>
+<td>NotIn</td>
+<td>值不属于指定列表</td>
+<td>env NotIn [dev]</td>
+</tr>
+<tr>
+<td>Exists</td>
+<td>标签必须存在</td>
+<td>gpu Exists</td>
+</tr>
+<tr>
+<td>DoesNotExist</td>
+<td>标签不能存在</td>
+<td>gpu DoesNotExist</td>
+</tr>
+<tr>
+<td>Gt</td>
+<td>大于指定数值</td>
+<td>cpu Gt 8</td>
+</tr>
+<tr>
+<td>Lt</td>
+<td>小于指定数值</td>
+<td>cpu Lt 16</td>
+</tr>
+</tbody>
+</table>
+<p>其中 Gt 和 Lt 用于整数值比较。</p>
+<p><strong>Required 强制节点亲和性</strong></p>
+<p>例如：要求 Pod 只能运行在 SSD 节点。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx-required</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">labels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">nodeAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">nodeSelectorTerms</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span>- <span class="nt">matchExpressions</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">hardware</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">In</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">values</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                  </span>- <span class="l">ssd</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">env</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">In</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">values</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                  </span>- <span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><p><strong>Preferred 软性节点亲和性</strong></p>
+<p>优先使用 SSD 节点，没有 SSD 节点时允许调度到其他节点。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx-preferred</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">nodeAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">preferredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">preference</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">matchExpressions</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">hardware</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">In</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">values</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                  </span>- <span class="l">ssd</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">50</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">preference</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">matchExpressions</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">env</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">In</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">values</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                  </span>- <span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><p><code>weight</code> 范围是 1～100，数值越大，表示越偏好该规则。</p>
+<p>注意：Preferred 不是绝对保证。它参与调度评分，不代表一定调度到 SSD 节点。</p>
+<p><strong>多个 nodeSelectorTerms 的逻辑</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">nodeSelectorTerms</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="nt">matchExpressions</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">hardware</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">In</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">values</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span>- <span class="l">ssd</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="nt">matchExpressions</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">hardware</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">In</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">values</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span>- <span class="l">nvme</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 逻辑：</span>
+</span></span><span class="line"><span class="cl"><span class="nv">hardware</span><span class="o">=</span>ssd OR <span class="nv">hardware</span><span class="o">=</span>nvme
+</span></span></code></pre></div><p>同一个 <code>matchExpressions</code> 内部是 AND，不同 <code>nodeSelectorTerms</code> 之间是 OR。</p>
+<p><strong>NotIn 排除节点</strong></p>
+<p>例如排除 GPU 节点：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">nodeAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">nodeSelectorTerms</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">matchExpressions</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">hardware</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">NotIn</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">values</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span>- <span class="l">gpu</span><span class="w">
+</span></span></span></code></pre></div><p>注意：<code>NotIn</code> 也可能匹配没有该标签的节点。如果要求标签必须存在，需要另外配置 <code>Exists</code>。</p>
+<p><strong>同时使用 NodeSelector 和 NodeAffinity</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">nodeSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">env</span><span class="p">:</span><span class="w"> </span><span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">nodeAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">nodeSelectorTerms</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span>- <span class="nt">matchExpressions</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">hardware</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">In</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">values</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                  </span>- <span class="l">ssd</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 最终要求：</span>
+</span></span><span class="line"><span class="cl"><span class="nv">env</span><span class="o">=</span>production AND <span class="nv">hardware</span><span class="o">=</span>ssd
+</span></span></code></pre></div><h3 id="三taints-和-tolerations污点与容忍">三、Taints 和 Tolerations（污点与容忍）</h3>
+<h4 id="1污点">1、污点</h4>
+<p>这是 Kubernetes 调度中非常重要的一组机制。</p>
+<p>与 NodeAffinity 的方向不同：</p>
+<ul>
+<li>NodeAffinity：Pod 主动选择 Node。</li>
+<li>Taints：Node 主动排斥不符合条件的 Pod。</li>
+<li>Tolerations：Pod 声明自己能够容忍某些污点。</li>
+</ul>
+<p>一个 Taint 包含三个字段：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="nv">key</span><span class="o">=</span>value:effect
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 例如：</span>
+</span></span><span class="line"><span class="cl"><span class="nv">env</span><span class="o">=</span>production:NoSchedule
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">表示：
+</span></span><span class="line"><span class="cl">- Key：env
+</span></span><span class="line"><span class="cl">- Value：production
+</span></span><span class="line"><span class="cl">- Effect：NoSchedule
+</span></span></code></pre></div><p>Taints 三种 Effect</p>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>含义</th>
+<th>对新 Pod 的影响</th>
+<th>对已运行 Pod 的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NoSchedule</td>
+<td>不允许调度</td>
+<td>不容忍则拒绝调度</td>
+<td>不自动驱逐</td>
+</tr>
+<tr>
+<td>PreferNoSchedule</td>
+<td>尽量不调度</td>
+<td>尽量避开</td>
+<td>不驱逐</td>
+</tr>
+<tr>
+<td>NoExecute</td>
+<td>不允许执行</td>
+<td>不容忍则拒绝调度</td>
+<td>不容忍则驱逐</td>
+</tr>
+</tbody>
+</table>
+<p>重点理解：</p>
+<p>NoSchedule 与 NoExecute  区别：</p>
+<pre tabindex="0"><code>NoSchedule:
+  新 Pod 不允许进入
+  已运行 Pod 不受影响
+
+NoExecute:
+  新 Pod 不允许进入
+  已运行 Pod 也可能被驱逐
+</code></pre><p><strong>给 Node 添加污点</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 禁止普通 Pod 调度到节点</span>
+</span></span><span class="line"><span class="cl">kubectl taint nodes k8s-node01 <span class="nv">env</span><span class="o">=</span>production:NoSchedule
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 尽量避免调度</span>
+</span></span><span class="line"><span class="cl">kubectl taint nodes k8s-node02 <span class="nv">env</span><span class="o">=</span>testing:PreferNoSchedule
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 禁止调度并驱逐不容忍的 Pod</span>
+</span></span><span class="line"><span class="cl">kubectl taint nodes k8s-node03 <span class="nv">env</span><span class="o">=</span>maintenance:NoExecute
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看节点污点：</span>
+</span></span><span class="line"><span class="cl">kubectl describe node k8s-node01
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">kubectl get nodes -o custom-columns<span class="o">=</span><span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>NAME:.metadata.name,<span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>TAINTS:.spec.taints
+</span></span></code></pre></div><p><strong>删除 Node 污点</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 删除指定污点，需要在末尾增加 -：</span>
+</span></span><span class="line"><span class="cl">kubectl taint nodes k8s-node01 env:NoSchedule-
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 删除所有污点：</span>
+</span></span><span class="line"><span class="cl">kubectl taint nodes k8s-node01 key-
+</span></span></code></pre></div><p>实际操作时建议按具体 Key 删除，避免误删系统污点。</p>
+<h4 id="2容忍">2、容忍</h4>
+<p>给 Pod 增加容忍规则：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx-toleration</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">tolerations</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">env</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">Equal</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l">NoSchedule</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><p>对应 Node 污点：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">kubectl taint nodes k8s-node01 <span class="nv">env</span><span class="o">=</span>production:NoSchedule
+</span></span></code></pre></div><p>该 Pod 可以容忍这个污点。</p>
+<p>注意：Toleration 只是允许 Pod 进入带有对应污点的节点，并不代表 Pod 一定会被调度到该节点。</p>
+<h4 id="容忍的操作">容忍的操作</h4>
+<p>支持两种常用操作符：</p>
+<p><strong>Equal：精确匹配</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">tolerations</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">env</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">Equal</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l">NoSchedule</span><span class="w">
+</span></span></span></code></pre></div><p>匹配：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="nv">env</span><span class="o">=</span>production:NoSchedule
+</span></span></code></pre></div><p><strong>Exists：只要求 Key 存在</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">tolerations:
+</span></span><span class="line"><span class="cl">  - key: env
+</span></span><span class="line"><span class="cl">    operator: Exists
+</span></span><span class="line"><span class="cl">    effect: NoSchedule
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 可以容忍：</span>
+</span></span><span class="line"><span class="cl"><span class="nv">env</span><span class="o">=</span>production:NoSchedule
+</span></span><span class="line"><span class="cl"><span class="nv">env</span><span class="o">=</span>testing:NoSchedule
+</span></span><span class="line"><span class="cl"><span class="nv">env</span><span class="o">=</span>development:NoSchedule    
+</span></span></code></pre></div><p>如果不指定 <code>effect</code>，则该容忍规则可以匹配这个 Key 的所有 Effect。</p>
+<p><strong>NoExecute 与 tolerationSeconds</strong></p>
+<p>NoExecute 支持设置容忍时间。</p>
+<p>例如：Pod 可以在节点发生指定故障后继续运行 60 秒，超过时间后允许被驱逐。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx-noexecute</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">tolerations</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l">node.kubernetes.io/unreachable</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">Exists</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l">NoExecute</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">tolerationSeconds</span><span class="p">:</span><span class="w"> </span><span class="m">60</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>节点不可达
+    |
+    v
+开始容忍 60 秒
+    |
+    v
+60 秒后仍未恢复
+    |
+    v
+允许驱逐 Pod
+</code></pre><p>如果不配置 <code>tolerationSeconds</code>，则持续容忍该污点。</p>
+<p><strong>容忍所有污点</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">tolerations</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">Exists</span><span class="w">
+</span></span></span></code></pre></div><p>常见于某些 DaemonSet，但不要在普通业务 Deployment 中无条件使用。</p>
+<p><strong>Kubernetes 内置污点</strong></p>
+<p>Kubernetes 会根据节点状态自动添加一些污点。</p>
+<table>
+<thead>
+<tr>
+<th>Taint</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>node.kubernetes.io/not-ready</td>
+<td>节点未就绪</td>
+</tr>
+<tr>
+<td>node.kubernetes.io/unreachable</td>
+<td>节点不可达</td>
+</tr>
+<tr>
+<td>node.kubernetes.io/memory-pressure</td>
+<td>内存压力</td>
+</tr>
+<tr>
+<td>node.kubernetes.io/disk-pressure</td>
+<td>磁盘压力</td>
+</tr>
+<tr>
+<td>node.kubernetes.io/pid-pressure</td>
+<td>PID 资源压力</td>
+</tr>
+<tr>
+<td>node.kubernetes.io/network-unavailable</td>
+<td>网络不可用</td>
+</tr>
+<tr>
+<td>node.kubernetes.io/unschedulable</td>
+<td>节点不可调度</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Master / Control Plane 污点</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># Kubernetes 控制平面节点通常会设置：</span>
+</span></span><span class="line"><span class="cl">node-role.kubernetes.io/control-plane:NoSchedule
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看：</span>
+</span></span><span class="line"><span class="cl">kubectl describe node &lt;control-plane-node&gt;
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 移除</span>
+</span></span><span class="line"><span class="cl">kubectl taint nodes &lt;node-name&gt; <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  node-role.kubernetes.io/control-plane:NoSchedule-
+</span></span></code></pre></div><p>生产集群一般不要移除控制平面污点，除非明确需要让业务 Pod 运行在控制平面节点上。</p>
+<h3 id="四pod亲和性">四、pod亲和性</h3>
+<p>PodAffinity 用于控制 Pod 与其他 Pod 的部署关系。</p>
+<p>例如：</p>
+<ul>
+<li>Web 和 API 尽量部署在同一个可用区。</li>
+<li>应用与缓存尽量部署在同一节点。</li>
+<li>某些业务服务要求与指定 Pod 位于同一机架。</li>
+</ul>
+<p><strong>PodAffinity 两种模式</strong></p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>requiredDuringSchedulingIgnoredDuringExecution</td>
+<td>强制亲和</td>
+</tr>
+<tr>
+<td>preferredDuringSchedulingIgnoredDuringExecution</td>
+<td>优先亲和</td>
+</tr>
+</tbody>
+</table>
+<p><strong>强制 Pod 亲和</strong></p>
+<p>要求 Nginx 必须部署在已经存在 Redis Pod 的同一个 Node 上。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># redis pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">redis</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">labels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">redis</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">redis</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">redis:8</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># nginx pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">podAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">redis</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">kubernetes.io/hostname</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>寻找 app=redis 的 Pod
+        |
+        v
+获取其所在 Node
+        |
+        v
+Nginx 调度到相同 Node
+</code></pre><p><code>topologyKey</code> 决定亲和性作用的拓扑范围。</p>
+<p><strong>同一个可用区</strong></p>
+<p>如果希望 Nginx 与 Redis 在同一个可用区：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">redis</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">topology.kubernetes.io/zone</span><span class="w">
+</span></span></span></code></pre></div><p><strong>软性 Pod 亲和</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">preferredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">podAffinityTerm</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">redis</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">kubernetes.io/hostname</span><span class="w">
+</span></span></span></code></pre></div><p>如果无法和 Redis 部署在同一节点，仍然允许调度到其他节点。</p>
+<p><strong>PodAffinity 命名空间</strong></p>
+<p>PodAffinity 默认只查找当前 Pod 所在 Namespace 的 Pod。</p>
+<p>可以指定多个 Namespace：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">redis</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">namespaces</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span>- <span class="l">database</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span>- <span class="l">cache</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">kubernetes.io/hostname</span><span class="w">
+</span></span></span></code></pre></div><p>也可以使用 <code>namespaceSelector</code> 根据 Namespace 标签选择范围。</p>
+<h4 id="podantiaffinitypod-反亲和性">PodAntiAffinity（Pod 反亲和性）</h4>
+<p>PodAntiAffinity 与 PodAffinity 相反。</p>
+<p>主要用途是避免相同应用部署在同一个节点或同一个可用区。</p>
+<p>生产环境常用于：</p>
+<ul>
+<li>MySQL 高可用。</li>
+<li>PostgreSQL 高可用。</li>
+<li>Redis Sentinel。</li>
+<li>Kafka Broker。</li>
+<li>多副本 Web 服务。</li>
+</ul>
+<p><strong>强制 Pod 反亲和</strong></p>
+<p>同一个应用的多个副本不能运行在同一节点。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">apps/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Deployment</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">template</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">labels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">podAntiAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                  </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">kubernetes.io/hostname</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">假设：
+</span></span><span class="line"><span class="cl">Node01：nginx-1
+</span></span><span class="line"><span class="cl">Node02：nginx-2
+</span></span><span class="line"><span class="cl">Node03：nginx-3
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">如果只有两个符合条件的 Node：
+</span></span><span class="line"><span class="cl">Node01：nginx-1
+</span></span><span class="line"><span class="cl">Node02：nginx-2
+</span></span><span class="line"><span class="cl">Node03：无
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">第三个 Pod 将处于 Pending。
+</span></span></code></pre></div><p><strong>软性 Pod 反亲和</strong></p>
+<p>如果节点数量不够，不希望 Pod 一直 Pending，可以使用 Preferred：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podAntiAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">preferredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">podAffinityTerm</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">kubernetes.io/hostname</span><span class="w">
+</span></span></span></code></pre></div><p>这样调度器会尽量将副本分散到不同 Node。</p>
+<p><strong>按可用区进行反亲和</strong></p>
+<p>同一应用的副本不能放在同一个可用区：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">affinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podAntiAffinity</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">topology.kubernetes.io/zone</span><span class="w">
+</span></span></span></code></pre></div><p>这种配置适合跨可用区的高可用部署。</p>
+<p><strong>注意：</strong></p>
+<ul>
+<li><code>kubernetes.io/hostname</code>：以节点为单位。</li>
+<li><code>topology.kubernetes.io/zone</code>：以可用区为单位。</li>
+<li><code>topology.kubernetes.io/region</code>：以地域为单位。</li>
+</ul>
+<p>PodAffinity 和 PodAntiAffinity 依赖节点拓扑标签。相关节点必须具备一致的拓扑标签，否则可能出现意外调度结果。大规模集群也需要谨慎使用复杂的 Pod 亲和规则。</p>
+<h4 id="topologyspreadconstraints">TopologySpreadConstraints</h4>
+<p>PodAntiAffinity 主要解决 Pod 是否应该放在一起的问题，而 TopologySpreadConstraints 更适合控制多个副本在不同拓扑域之间的数量差异。</p>
+<pre tabindex="0"><code>三个可用区：
+
+Zone A：3 个 Pod
+Zone B：2 个 Pod
+Zone C：2 个 Pod
+</code></pre><p>可以通过拓扑分布约束让副本尽可能均匀分布。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>maxSkew</td>
+<td>允许的最大分布差异</td>
+</tr>
+<tr>
+<td>topologyKey</td>
+<td>拓扑标签</td>
+</tr>
+<tr>
+<td>whenUnsatisfiable</td>
+<td>无法满足分布条件时的行为</td>
+</tr>
+<tr>
+<td>labelSelector</td>
+<td>统计哪些 Pod</td>
+</tr>
+<tr>
+<td>minDomains</td>
+<td>最少需要多少个符合条件的拓扑域</td>
+</tr>
+<tr>
+<td>nodeAffinityPolicy</td>
+<td>是否根据节点亲和性过滤拓扑域</td>
+</tr>
+<tr>
+<td>nodeTaintsPolicy</td>
+<td>是否根据污点容忍过滤拓扑域</td>
+</tr>
+</tbody>
+</table>
+<p><code>whenUnsatisfiable</code></p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DoNotSchedule</td>
+<td>不满足约束时不允许调度</td>
+</tr>
+<tr>
+<td>ScheduleAnyway</td>
+<td>允许调度，但优先选择分布更均匀的节点</td>
+</tr>
+</tbody>
+</table>
+<p><strong>按 Node 均匀分布</strong></p>
+<pre tabindex="0"><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+spec:
+  replicas: 6
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: nginx
+
+      containers:
+        - name: nginx
+          image: nginx:1.29
+</code></pre><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 假设有三个节点：</span>
+</span></span><span class="line"><span class="cl">maxSkew: <span class="m">1</span> 表示符合条件的拓扑域之间，Pod 数量差异最多允许为 1。
+</span></span></code></pre></div><p><strong>按可用区均匀分布</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">topologySpreadConstraints</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="nt">maxSkew</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">topology.kubernetes.io/zone</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">whenUnsatisfiable</span><span class="p">:</span><span class="w"> </span><span class="l">DoNotSchedule</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span></code></pre></div><p><strong>同时按 Node 和 Zone 分布</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">topologySpreadConstraints</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="c"># 按可用区分布</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="nt">maxSkew</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">topology.kubernetes.io/zone</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">whenUnsatisfiable</span><span class="p">:</span><span class="w"> </span><span class="l">DoNotSchedule</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="c"># 按节点分布</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="nt">maxSkew</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">kubernetes.io/hostname</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">whenUnsatisfiable</span><span class="p">:</span><span class="w"> </span><span class="l">ScheduleAnyway</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span></code></pre></div><p><strong>minDomains</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">topologySpreadConstraints</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="nt">maxSkew</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">minDomains</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">topologyKey</span><span class="p">:</span><span class="w"> </span><span class="l">topology.kubernetes.io/zone</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">whenUnsatisfiable</span><span class="p">:</span><span class="w"> </span><span class="l">DoNotSchedule</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">labelSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span></code></pre></div><p>表示至少希望有 3 个符合条件的拓扑域。</p>
+<p>如果符合条件的拓扑域少于 3 个，计算全局最小值时会使用 0，因此可能导致部分 Pod 无法调度。</p>
+<h3 id="五priorityclasspod-优先级">五、PriorityClass（Pod 优先级）</h3>
+<p>PriorityClass 用于定义 Pod 的调度优先级。</p>
+<p>当资源不足时，高优先级 Pod 可以触发低优先级 Pod 的抢占。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># PriorityClass</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">scheduling.k8s.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">PriorityClass</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">production-high</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="m">100000</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">globalDefault</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Production high priority workload&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c"># 创建普通优先级的</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">scheduling.k8s.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">PriorityClass</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">production-normal</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="m">10000</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">globalDefault</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Production normal priority workload&#34;</span><span class="w">
+</span></span></span></code></pre></div><p><strong>Pod 使用 PriorityClass</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">priorityClassName</span><span class="p">:</span><span class="w"> </span><span class="l">production-high</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">kubectl get priorityclass
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">kubectl get pods -o custom-columns<span class="o">=</span><span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>NAME:.metadata.name,<span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>PRIORITY:.spec.priority,<span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>CLASS:.spec.priorityClassName
+</span></span></code></pre></div><p><strong>优先级与抢占</strong></p>
+<pre tabindex="0"><code>高优先级 Pod
+       |
+       v
+节点资源不足
+       |
+       v
+Scheduler 尝试寻找可抢占节点
+       |
+       v
+驱逐低优先级 Pod
+       |
+       v
+高优先级 Pod 获得资源
+</code></pre><p>注意：</p>
+<p>1）优先级高不代表一定能调度成功。</p>
+<p>2）只有抢占低优先级 Pod 后能够满足调度条件，才有可能抢占。</p>
+<p>3）PDB 会被尽量考虑，但不保证绝对不会违反。</p>
+<p>4）优先级不会绕过节点亲和性、污点等硬性约束。</p>
+<h3 id="六nodename-和-schedulername">六、NodeName 和 SchedulerName</h3>
+<p><strong>NodeName：指定节点名称</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">nodeName</span><span class="p">:</span><span class="w"> </span><span class="l">k8s-node01</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><p>这会直接指定 Pod 的目标节点，绕过正常 Scheduler 的节点选择流程。</p>
+<p>因此：</p>
+<ul>
+<li>不会正常执行 NodeAffinity 过滤。</li>
+<li>不会正常执行 TaintToleration 调度过滤。</li>
+<li>不会正常执行资源匹配过滤。</li>
+</ul>
+<p>不要把 <code>nodeName</code> 当作生产环境的常规调度方案。</p>
+<p><strong>SchedulerName：指定调度器</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># 默认情况下：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">schedulerName</span><span class="p">:</span><span class="w"> </span><span class="l">default-scheduler</span><span class="w">
+</span></span></span></code></pre></div><p>也可以使用自定义调度器：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">schedulerName</span><span class="p">:</span><span class="w"> </span><span class="l">my-scheduler</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><p>前提是集群中存在对应名称的调度器，并且它能够处理该 Pod。</p>
+<p>适用于：</p>
+<ul>
+<li>自定义调度策略。</li>
+<li>特殊 GPU 调度。</li>
+<li>批量任务调度。</li>
+<li>特殊业务调度。</li>
+</ul>
+<p><strong>SchedulingGates</strong></p>
+<p>SchedulingGates 可以阻止 Pod 在满足外部条件之前进入正常调度流程。</p>
+<p>例如，某个控制器需要先完成资源准备，再允许 Pod 调度。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx-gated</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">schedulingGates</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">example.com/ready</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><p>移除调度门控：</p>
+<pre tabindex="0"><code>kubectl patch pod nginx-gated \
+  --type=json \
+  -p=&#39;[{&#34;op&#34;:&#34;remove&#34;,&#34;path&#34;:&#34;/spec/schedulingGates/0&#34;}]&#39;
+</code></pre><p>门控全部移除后，Pod 才能进入正常调度流程。</p>
+<p>适用于：</p>
+<ul>
+<li>批量作业协调。</li>
+<li>外部资源预分配。</li>
+<li>自定义调度控制器。</li>
+</ul>
+<h3 id="七daemonset-与污点容忍">七、DaemonSet 与污点容忍</h3>
+<p>DaemonSet 和普通 Deployment 不同，它的目标是让每个符合条件的节点运行一个 Pod。</p>
+<p>常见应用：</p>
+<ul>
+<li>Prometheus Node Exporter</li>
+<li>Fluent Bit</li>
+<li>Grafana Alloy</li>
+<li>CNI 网络插件</li>
+<li>CSI 节点插件</li>
+<li>节点监控 Agent</li>
+</ul>
+<p><strong>DaemonSet 容忍配置</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">apps/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">DaemonSet</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">node-agent</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">node-agent</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">template</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">labels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">node-agent</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">tolerations</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l">Exists</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">agent</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">nginx:1.29</span><span class="w">
+</span></span></span></code></pre></div><p>这个配置允许 DaemonSet Pod 容忍所有污点。</p>
+<p>但注意：</p>
+<ul>
+<li>容忍污点不代表一定会在所有节点运行。</li>
+<li>NodeAffinity、NodeSelector 等约束仍然可能限制节点范围。</li>
+<li>节点资源、架构、运行条件仍然会影响实际运行。</li>
+<li>某些系统 DaemonSet 会单独配置特定污点容忍，而不是全部容忍。</li>
+</ul>
+<h3 id="八节点维护与调度管理">八、节点维护与调度管理</h3>
+<p>生产环境经常需要维护节点</p>
+<p><strong>Cordon：禁止新 Pod 调度</strong></p>
+<pre tabindex="0"><code>kubectl cordon node01
+</code></pre><p>效果：</p>
+<ul>
+<li>禁止新 Pod 调度到该节点。</li>
+<li>已经运行的 Pod 不会被驱逐。</li>
+</ul>
+<p>节点会显示：SchedulingDisabled</p>
+<p>恢复：</p>
+<pre tabindex="0"><code>kubectl uncordon node01
+</code></pre><p><strong>Drain：排空节点</strong></p>
+<pre tabindex="0"><code>kubectl drain node01 \
+  --ignore-daemonsets \
+  --delete-emptydir-data
+</code></pre><p>作用：</p>
+<p>1）将节点标记为不可调度。</p>
+<p>2）驱逐符合条件的普通 Pod。</p>
+<p>3）由 Deployment、StatefulSet 等控制器重新创建 Pod。</p>
+<p>4）DaemonSet Pod 不会被正常驱逐。</p>
+<p>注意：</p>
+<ul>
+<li>PDB 可能阻止 Drain 完成。</li>
+<li><code>emptyDir</code> 数据会丢失。</li>
+<li>StatefulSet 和本地存储需要特别检查。</li>
+<li>Drain 不会自动删除 Node。</li>
+</ul>
+<h3 id="九调度策略对照表">九、调度策略对照表</h3>
+<p>生产环境设计调度方案时最值得记住的表格。</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>推荐方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>指定节点运行</td>
+<td>NodeSelector</td>
+</tr>
+<tr>
+<td>复杂节点匹配</td>
+<td>NodeAffinity</td>
+</tr>
+<tr>
+<td>优先 SSD 节点</td>
+<td>Preferred NodeAffinity</td>
+</tr>
+<tr>
+<td>排除某些节点</td>
+<td>NodeAffinity NotIn</td>
+</tr>
+<tr>
+<td>隔离业务节点</td>
+<td>Taints + Tolerations</td>
+</tr>
+<tr>
+<td>指定 Pod 与 Redis 同节点</td>
+<td>PodAffinity</td>
+</tr>
+<tr>
+<td>多副本不能在同节点</td>
+<td>PodAntiAffinity</td>
+</tr>
+<tr>
+<td>多副本跨可用区</td>
+<td>TopologySpreadConstraints</td>
+</tr>
+<tr>
+<td>CPU / 内存资源约束</td>
+<td>Resources Requests / Limits</td>
+</tr>
+<tr>
+<td>关键业务优先调度</td>
+<td>PriorityClass</td>
+</tr>
+<tr>
+<td>指定调度器</td>
+<td>SchedulerName</td>
+</tr>
+<tr>
+<td>暂停 Pod 调度</td>
+<td>SchedulingGates</td>
+</tr>
+<tr>
+<td>节点维护</td>
+<td>Cordon + Drain</td>
+</tr>
+</tbody>
+</table>
+<h3 id="十常见-pending-调度问题排查">十、常见 Pending 调度问题排查</h3>
+<p>常见错误：</p>
+<table>
+<thead>
+<tr>
+<th>错误信息</th>
+<th>原因</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Insufficient cpu</td>
+<td>CPU 不足</td>
+<td>调整 Requests 或增加节点</td>
+</tr>
+<tr>
+<td>Insufficient memory</td>
+<td>内存不足</td>
+<td>调整 Requests 或增加节点</td>
+</tr>
+<tr>
+<td>node(s) didn&rsquo;t match Pod&rsquo;s node affinity/selector</td>
+<td>节点标签不匹配</td>
+<td>检查 NodeSelector / Affinity</td>
+</tr>
+<tr>
+<td>node(s) had untolerated taint</td>
+<td>存在未容忍污点</td>
+<td>增加正确的 Toleration</td>
+</tr>
+<tr>
+<td>node(s) didn&rsquo;t match pod topology spread constraints</td>
+<td>拓扑分布约束不满足</td>
+<td>检查拓扑标签和副本分布</td>
+</tr>
+<tr>
+<td>node(s) didn&rsquo;t match pod anti-affinity rules</td>
+<td>反亲和约束冲突</td>
+<td>检查副本数量和节点数量</td>
+</tr>
+<tr>
+<td>node(s) were unschedulable</td>
+<td>节点不可调度</td>
+<td>检查 Cordon 状态</td>
+</tr>
+<tr>
+<td>didn&rsquo;t have free ports</td>
+<td>HostPort 冲突</td>
+<td>调整端口或节点</td>
+</tr>
+</tbody>
+</table>
+<p><strong>常用排查命令</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 查看 Pod 分布</span>
+</span></span><span class="line"><span class="cl">kubectl get pods -A -o wide
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Node 标签</span>
+</span></span><span class="line"><span class="cl">kubectl get nodes --show-labels
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Node 污点</span>
+</span></span><span class="line"><span class="cl">kubectl get nodes -o custom-columns<span class="o">=</span><span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>NAME:.metadata.name,<span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>TAINTS:.spec.taints
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Node 资源</span>
+</span></span><span class="line"><span class="cl">kubectl describe nodes
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Pod 详细调度事件</span>
+</span></span><span class="line"><span class="cl">kubectl describe pod &lt;pod-name&gt; -n &lt;namespace&gt;
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看资源使用情况</span>
+</span></span><span class="line"><span class="cl">kubectl top nodes
+</span></span><span class="line"><span class="cl">kubectl top pods -A
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看 Pod 调度状态</span>
+</span></span><span class="line"><span class="cl">kubectl get pods -A <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --field-selector<span class="o">=</span>status.phase<span class="o">=</span>Pending
+</span></span></code></pre></div><p><strong>调度问题排查流程</strong></p>
+<pre tabindex="0"><code>Pod Pending
+    |
+    v
+kubectl describe pod
+    |
+    v
+查看 FailedScheduling
+    |
+    +---- CPU / Memory 不足
+    |        |
+    |        +---- 检查 Requests
+    |        +---- 检查 Node Allocatable
+    |
+    +---- Affinity 不匹配
+    |        |
+    |        +---- 检查 Node Label
+    |        +---- 检查 Pod Label
+    |
+    +---- Untolerated Taint
+    |        |
+    |        +---- 检查 Node Taints
+    |        +---- 检查 Tolerations
+    |
+    +---- Topology Spread
+    |        |
+    |        +---- 检查 Zone 标签
+    |        +---- 检查 maxSkew
+    |
+    +---- PodAntiAffinity
+    |        |
+    |        +---- 检查副本数
+    |        +---- 检查可用节点数量
+    |
+    v
+修复配置并重新调度
+</code></pre></div><div class="post-footer" id="post-footer">
+    <div class="post-info">
+        <div class="post-info-line">
+            <div class="post-info-mod">
+                <span>Updated on 2026-11-29</span>
+            </div></div>
+        <div class="post-info-line">
+            <div class="post-info-md"></div>
+            <div class="post-info-share">
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-info-more">
+        <section class="post-tags"><i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/k8s-extend/">k8s-extend</a></section>
+        <section>
+            <span><a href="javascript:void(0);" onclick="window.history.back();">Back</a></span>&nbsp;|&nbsp;<span><a href="/">Home</a></span>
+        </section>
+    </div>
+
+    <div class="post-nav"><a href="/posts/2026-11-29-istio/" class="prev" rel="prev" title="istio"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>istio</a></div>
+</div>
+</article></div>
+            </main><footer class="footer">
+        <div class="footer-container"><div class="footer-line">
+                </div><div class="footer-line" itemscope itemtype="http://schema.org/CreativeWork"><span class="author" itemprop="copyrightHolder">&nbsp;<a href="/" target="_blank">serialt</a></span></div>
+        </div>
+    </footer></div>
+
+        <div id="fixed-buttons"><a href="#" id="back-to-top" class="fixed-button" title="Back to Top">
+                <i class="fas fa-arrow-up fa-fw" aria-hidden="true"></i>
+            </a><a href="#" id="view-comments" class="fixed-button" title="View Comments">
+                <i class="fas fa-comment fa-fw" aria-hidden="true"></i>
+            </a>
+        </div><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/autocomplete.js@0.38.1/dist/autocomplete.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lazysizes@5.3.2/lazysizes.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script><script type="text/javascript">window.config={"code":{"copyTitle":"Copy to clipboard","maxShownLines":80},"comment":{},"search":{"highlightTag":"em","lunrIndexURL":"/index.json","maxResultLength":10,"noResultsFound":"No results found","snippetLength":50,"type":"lunr"}};</script><script type="text/javascript" src="/js/theme.min.js"></script></body>
+</html>

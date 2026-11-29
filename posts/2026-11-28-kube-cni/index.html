@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noodp" />
+        <title>kube-cni - Blog</title><meta name="Description" content="This is my cool site"><meta property="og:title" content="kube-cni" />
+<meta property="og:description" content="CNI CNI 选型主要取决于集群规模、网络性能、网络策略、安全隔离以及是否需要 BGP、eBPF 等能力。 一、常见 CNI Cilium (生产环境优先考虑) 基于 eBPF，提" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://serialt.github.io/posts/2026-11-28-kube-cni/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-11-28T19:45:27+08:00" />
+<meta property="article:modified_time" content="2026-11-28T19:45:27+08:00" /><meta property="og:site_name" content="Log" />
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="kube-cni"/>
+<meta name="twitter:description" content="CNI CNI 选型主要取决于集群规模、网络性能、网络策略、安全隔离以及是否需要 BGP、eBPF 等能力。 一、常见 CNI Cilium (生产环境优先考虑) 基于 eBPF，提"/>
+<meta name="application-name" content="My cool site">
+<meta name="apple-mobile-web-app-title" content="My cool site"><meta name="theme-color" content="#ffffff"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2026-11-28-kube-cni/" /><link rel="prev" href="https://serialt.github.io/posts/2026-11-28-k8s-network/" /><link rel="next" href="https://serialt.github.io/posts/2026-11-28-kube-vip/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"></noscript><link rel="preload" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></noscript><script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "BlogPosting",
+        "headline": "kube-cni",
+        "inLanguage": "zh-CN",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https:\/\/serialt.github.io\/posts\/2026-11-28-kube-cni\/"
+        },"genre": "posts","keywords": "kube-cni","wordcount":  2440 ,
+        "url": "https:\/\/serialt.github.io\/posts\/2026-11-28-kube-cni\/","datePublished": "2026-11-28T19:45:27+08:00","dateModified": "2026-11-28T19:45:27+08:00","publisher": {
+            "@type": "Organization",
+            "name": ""},"author": {
+                "@type": "Person",
+                "name": "serialt"
+            },"description": ""
+    }
+    </script></head>
+    <body data-header-desktop="fixed" data-header-mobile="auto"><script type="text/javascript">(window.localStorage && localStorage.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('theme', 'dark');</script>
+
+        <div id="mask"></div><div class="wrapper"><header class="desktop" id="header-desktop">
+    <div class="header-wrapper">
+        <div class="header-title">
+            <a href="/" title="Blog">记录</a>
+        </div>
+        <div class="menu">
+            <div class="menu-inner"><a class="menu-item" href="/posts/"> 文章 </a><a class="menu-item" href="/tags/"> 标签 </a><a class="menu-item" href="/categories/"> 分类 </a><span class="menu-item delimiter"></span><span class="menu-item search" id="search-desktop">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-desktop">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-desktop">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </span><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                    <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+                </a></div>
+        </div>
+    </div>
+</header><header class="mobile" id="header-mobile">
+    <div class="header-container">
+        <div class="header-wrapper">
+            <div class="header-title">
+                <a href="/" title="Blog">记录</a>
+            </div>
+            <div class="menu-toggle" id="menu-toggle-mobile">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="menu" id="menu-mobile"><div class="search-wrapper">
+                    <div class="search mobile" id="search-mobile">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-mobile">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-mobile">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+                        Cancel
+                    </a>
+                </div><a class="menu-item" href="/posts/" title="">文章</a><a class="menu-item" href="/tags/" title="">标签</a><a class="menu-item" href="/categories/" title="">分类</a><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+            </a></div>
+    </div>
+</header><div class="search-dropdown desktop">
+        <div id="search-dropdown-desktop"></div>
+    </div>
+    <div class="search-dropdown mobile">
+        <div id="search-dropdown-mobile"></div>
+    </div><main class="main">
+                <div class="container"><div class="toc" id="toc-auto">
+            <h2 class="toc-title">Contents</h2>
+            <div class="toc-content" id="toc-content-auto"></div>
+        </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">kube-cni</h1><div class="post-meta">
+            <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/kube-cni/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>kube-cni</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-11-28">2026-11-28</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;2440 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;5 minutes&nbsp;</div>
+        </div><div class="details toc" id="toc-static"  data-kept="">
+                <div class="details-summary toc-title">
+                    <span>Contents</span>
+                    <span><i class="details-icon fas fa-angle-right" aria-hidden="true"></i></span>
+                </div>
+                <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ul>
+    <li><a href="#cni">CNI</a>
+      <ul>
+        <li><a href="#一常见-cni">一、常见 CNI</a></li>
+        <li><a href="#二核心选型对比">二、核心选型对比</a></li>
+        <li><a href="#heading"></a></li>
+        <li><a href="#三cilium">三、Cilium</a></li>
+        <li><a href="#四calico-部署方案">四、Calico 部署方案</a></li>
+        <li><a href="#五flannel">五、Flannel</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav></div>
+            </div><div class="content" id="content"><h2 id="cni">CNI</h2>
+<p>CNI 选型主要取决于集群规模、网络性能、网络策略、安全隔离以及是否需要 BGP、eBPF 等能力。</p>
+<h3 id="一常见-cni">一、常见 CNI</h3>
+<p><strong>Cilium</strong> (生产环境优先考虑)</p>
+<p>基于 eBPF，提供网络、安全策略、可观测性和 Service 负载均衡能力。</p>
+<ul>
+<li>eBPF 数据面</li>
+<li>NetworkPolicy</li>
+<li>Hubble 网络可观测性</li>
+<li>kube-proxy replacement</li>
+<li>BGP Control Plane</li>
+</ul>
+<p><strong>Calico</strong>(成熟稳定)</p>
+<p>支持多种数据面和网络策略，适合企业级 Kubernetes。</p>
+<ul>
+<li>BGP 路由</li>
+<li>NetworkPolicy</li>
+<li>IPIP / VXLAN</li>
+<li>eBPF 数据面（具体能力取决于版本和配置）</li>
+</ul>
+<p><strong>Flannel</strong>(轻量简单)</p>
+<p>k3s 默认网络方案，部署简单，运维成本低。</p>
+<ul>
+<li>VXLAN</li>
+<li>Host-GW</li>
+<li>WireGuard</li>
+<li>不提供 Kubernetes NetworkPolicy 实现</li>
+</ul>
+<p><strong>Canal</strong>(组合方案)</p>
+<p>使用 Flannel 提供 Pod 网络，Calico 提供 NetworkPolicy。</p>
+<ul>
+<li>Flannel VXLAN</li>
+<li>Calico NetworkPolicy</li>
+<li>比单独 Flannel 更完善的隔离能力</li>
+</ul>
+<p><strong>Kube-OVN</strong>(高级网络)</p>
+<p>基于 OVN/OVS，适合复杂的虚拟网络需求。</p>
+<ul>
+<li>VPC 和子网</li>
+<li>IPAM</li>
+<li>NetworkPolicy</li>
+<li>QoS</li>
+<li>网络隔离</li>
+</ul>
+<h3 id="二核心选型对比">二、核心选型对比</h3>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>Flannel</th>
+<th>Cilium</th>
+<th>Calico</th>
+<th>Canal</th>
+<th>Kube-OVN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VXLAN</td>
+<td>支持</td>
+<td>支持</td>
+<td>支持</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>不支持</td>
+<td>支持</td>
+<td>支持</td>
+<td>Calico 支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>NetworkPolicy</td>
+<td>不支持</td>
+<td>支持</td>
+<td>支持</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>eBPF</td>
+<td>不支持</td>
+<td>原生</td>
+<td>可选数据面</td>
+<td>不支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>Hubble</td>
+<td>不支持</td>
+<td>支持</td>
+<td>不支持</td>
+<td>不支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>kube-proxy 替代</td>
+<td>不支持</td>
+<td>支持</td>
+<td>不作为主要优势</td>
+<td>不支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>网络隔离</td>
+<td>基础</td>
+<td>强</td>
+<td>强</td>
+<td>中等</td>
+<td>强</td>
+</tr>
+<tr>
+<td>运维复杂度</td>
+<td>低</td>
+<td>中高</td>
+<td>中</td>
+<td>中</td>
+<td>高</td>
+</tr>
+<tr>
+<td>资源开销</td>
+<td>低</td>
+<td>中</td>
+<td>中</td>
+<td>中</td>
+<td>较高</td>
+</tr>
+</tbody>
+</table>
+<p>这里有几个容易混淆的地方：</p>
+<ul>
+<li>Flannel 只负责 Pod 网络，不负责 Kubernetes NetworkPolicy。</li>
+<li>Canal 不是独立的网络转发技术，而是 Flannel 和 Calico 的组合。</li>
+<li>Cilium 可以替代 kube-proxy，但不是必须替代。</li>
+<li>Calico 使用 BGP 不代表必须使用 BGP，也可以使用 VXLAN。</li>
+<li>CNI 与 kube-vip、MetalLB 并不互相替代。</li>
+</ul>
+<p><strong>不同场景如何选择</strong></p>
+<table>
+<thead>
+<tr>
+<th>使用场景</th>
+<th>推荐方案</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>家庭实验室</td>
+<td>Flannel</td>
+<td>简单、轻量</td>
+</tr>
+<tr>
+<td>小型 k3s 集群</td>
+<td>Flannel</td>
+<td>运维成本低</td>
+</tr>
+<tr>
+<td>企业生产集群</td>
+<td>Cilium</td>
+<td>可观测性、安全策略丰富</td>
+</tr>
+<tr>
+<td>微服务集群</td>
+<td>Cilium</td>
+<td>NetworkPolicy、流量观测</td>
+</tr>
+<tr>
+<td>传统企业网络</td>
+<td>Calico</td>
+<td>网络策略和路由能力成熟</td>
+</tr>
+<tr>
+<td>BGP 数据中心</td>
+<td>Cilium / Calico</td>
+<td>支持路由集成</td>
+</tr>
+<tr>
+<td>多租户网络隔离</td>
+<td>Kube-OVN</td>
+<td>VPC、子网和 IPAM</td>
+</tr>
+<tr>
+<td>资源有限的边缘集群</td>
+<td>Flannel</td>
+<td>资源占用较低</td>
+</tr>
+</tbody>
+</table>
+<h3 id="heading"></h3>
+<h3 id="三cilium">三、Cilium</h3>
+<h4 id="1cilium-架构">1、Cilium 架构</h4>
+<pre tabindex="0"><code>              Kubernetes API
+                     |
+              Cilium Operator
+                     |
+        +------------+------------+
+        |            |            |
+     Node-01      Node-02      Node-03
+        |            |            |
+     Cilium       Cilium       Cilium
+        |            |            |
+      eBPF         eBPF         eBPF
+        |            |            |
+      Pod A        Pod B        Pod C
+        |
+      Hubble
+        |
+   Network Observability
+</code></pre><p>主要组件：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cilium Agent</td>
+<td>每个节点运行，管理网络</td>
+</tr>
+<tr>
+<td>Cilium Operator</td>
+<td>管理 IPAM 等集群级任务</td>
+</tr>
+<tr>
+<td>eBPF</td>
+<td>内核数据面</td>
+</tr>
+<tr>
+<td>Hubble</td>
+<td>网络流量可观测性</td>
+</tr>
+<tr>
+<td>Hubble Relay</td>
+<td>汇总集群流量信息</td>
+</tr>
+<tr>
+<td>Hubble UI</td>
+<td>网络流量可视化</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 安装前准备</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># 假设：</span>
+</span></span><span class="line"><span class="cl">Kubernetes Pod CIDR: 10.42.0.0/16
+</span></span><span class="line"><span class="cl">Service CIDR:        10.43.0.0/16
+</span></span><span class="line"><span class="cl">API VIP:             192.168.10.10
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查内核：</span>
+</span></span><span class="line"><span class="cl">uname -r
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查 BPF：</span>
+</span></span><span class="line"><span class="cl">mount <span class="p">|</span> grep bpf
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查内核配置：</span>
+</span></span><span class="line"><span class="cl">grep CONFIG_BPF /boot/config-<span class="k">$(</span>uname -r<span class="k">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查网卡：</span>
+</span></span><span class="line"><span class="cl">ip -br addr
+</span></span></code></pre></div><p>确保节点之间可以通信，并开放所使用的数据面协议端口。</p>
+<p>如果使用 Cilium VXLAN，需要允许节点之间 UDP 8472 通信。</p>
+<h4 id="2安装-cilium-cli">2、安装 Cilium CLI</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 安装</span>
+</span></span><span class="line"><span class="cl"><span class="nv">CILIUM_CLI_VERSION</span><span class="o">=</span><span class="k">$(</span>curl -s <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  https://raw.githubusercontent.com/cilium/cilium-cli/main/stable.txt<span class="k">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nv">CLI_ARCH</span><span class="o">=</span>amd64
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">curl -L --fail --remote-name-all <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  https://github.com/cilium/cilium-cli/releases/download/<span class="si">${</span><span class="nv">CILIUM_CLI_VERSION</span><span class="si">}</span>/cilium-linux-<span class="si">${</span><span class="nv">CLI_ARCH</span><span class="si">}</span>.tar.gz<span class="o">{</span>,.sha256sum<span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">sha256sum --check cilium-linux-<span class="si">${</span><span class="nv">CLI_ARCH</span><span class="si">}</span>.tar.gz.sha256sum
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">sudo tar xzvfC cilium-linux-<span class="si">${</span><span class="nv">CLI_ARCH</span><span class="si">}</span>.tar.gz /usr/local/bin
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">rm cilium-linux-<span class="si">${</span><span class="nv">CLI_ARCH</span><span class="si">}</span>.tar.gz<span class="o">{</span>,.sha256sum<span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">KUBECONFIG</span><span class="o">=</span>/etc/rancher/k3s/k3s.yaml
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 先使用默认 kube-proxy 模式，不急着关闭 kube-proxy。</span>
+</span></span><span class="line"><span class="cl">cilium install <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version 1.20.5 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set ipam.mode<span class="o">=</span>kubernetes <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set <span class="nv">kubeProxyReplacement</span><span class="o">=</span><span class="nb">false</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set <span class="nv">routingMode</span><span class="o">=</span>tunnel <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set <span class="nv">tunnelProtocol</span><span class="o">=</span>vxlan
+</span></span></code></pre></div><p>这里选择：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>配置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ipam.mode</td>
+<td>kubernetes</td>
+<td>使用 Kubernetes Node PodCIDR</td>
+</tr>
+<tr>
+<td>kubeProxyReplacement</td>
+<td>false</td>
+<td>保留 k3s kube-proxy</td>
+</tr>
+<tr>
+<td>routingMode</td>
+<td>tunnel</td>
+<td>隧道模式</td>
+</tr>
+<tr>
+<td>tunnelProtocol</td>
+<td>vxlan</td>
+<td>VXLAN 封装</td>
+</tr>
+</tbody>
+</table>
+<p>特别说明：Cilium 官方 k3s 默认安装方案采用 Cluster Pool IPAM，使用 <code>10.42.0.0/16</code>；上面的 Kubernetes IPAM 是另一种配置思路，需要保证节点 PodCIDR 已经正确分配。若使用官方默认方案，建议直接采用官方 Cluster Pool 配置：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">cilium install <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version 1.20.5 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set ipam.mode<span class="o">=</span>cluster-pool <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set ipam.operator.clusterPoolIPv4PodCIDRList<span class="o">=</span><span class="s2">&#34;10.42.0.0/16&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set <span class="nv">kubeProxyReplacement</span><span class="o">=</span><span class="nb">false</span>
+</span></span></code></pre></div><p>不要同时混用两种 IPAM 配置。</p>
+<p><strong>检查安装状态</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">cilium status --wait
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">kubectl get pods -n kube-system -o wide
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">kubectl get nodes -o wide
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium connectivity <span class="nb">test</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 开启 Hubble</span>
+</span></span><span class="line"><span class="cl">cilium hubble <span class="nb">enable</span> --ui
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium hubble status
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cilium hubble ui
+</span></span></code></pre></div><p>Hubble 可以查看：</p>
+<ul>
+<li>Pod 到 Pod 的流量。</li>
+<li>Pod 到 Service 的流量。</li>
+<li>DNS 请求。</li>
+<li>TCP 连接。</li>
+<li>NetworkPolicy 拒绝事件。</li>
+<li>节点之间的网络通信。</li>
+</ul>
+<p>对于生产环境排查微服务网络问题非常有帮助。</p>
+<h4 id="3cilium-是否需要替代-kube-proxy">3、Cilium 是否需要替代 kube-proxy</h4>
+<p>这是 Cilium 一个非常重要的能力。</p>
+<p>传统 Kubernetes：</p>
+<pre tabindex="0"><code>Pod
+ |
+CNI (Cilium)
+ |
+kube-proxy
+ |
+iptables / IPVS
+ |
+Service
+</code></pre><p>启用 Cilium kube-proxy replacement 后：</p>
+<pre tabindex="0"><code>Pod
+ |
+Cilium
+ |
+eBPF
+ |
+Service
+</code></pre><p>可以通过 eBPF 实现 Service 负载均衡，减少传统 iptables 规则带来的开销。</p>
+<p><strong>两种部署模式</strong></p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>保留 kube-proxy</th>
+<th>替代 kube-proxy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cilium</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>kube-proxy</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>Service 转发</td>
+<td>iptables/IPVS</td>
+<td>eBPF</td>
+</tr>
+<tr>
+<td>部署复杂度</td>
+<td>低</td>
+<td>较高</td>
+</tr>
+<tr>
+<td>故障排查</td>
+<td>相对简单</td>
+<td>需要熟悉 eBPF</td>
+</tr>
+<tr>
+<td>推荐程度</td>
+<td>初期生产部署</td>
+<td>深度优化阶段</td>
+</tr>
+</tbody>
+</table>
+<p>建议是先保留 kube-proxy，等网络运行稳定后再考虑替代。</p>
+<p>如果要使用 kube-proxy replacement，需要在安装 k3s 时增加：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">disable</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">kube-proxy  </span><span class="w">
+</span></span></span></code></pre></div><p>并在 Cilium 安装时配置：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">cilium install <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version 1.20.5 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set <span class="nv">kubeProxyReplacement</span><span class="o">=</span><span class="nb">true</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set ipam.mode<span class="o">=</span>cluster-pool <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --set ipam.operator.clusterPoolIPv4PodCIDRList<span class="o">=</span><span class="s2">&#34;10.42.0.0/16&#34;</span>
+</span></span></code></pre></div><p>注意：需要先确认 Cilium 的 kube-proxy replacement 要求、API Server 可达地址及节点网络配置，不能在已有 kube-proxy 正常工作的集群上直接关闭它。</p>
+<h3 id="四calico-部署方案">四、Calico 部署方案</h3>
+<p>如果不想使用 eBPF，又希望拥有成熟的网络策略和路由能力，可以选择 Calico。</p>
+<p>Calico 主要由以下组件组成：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>calico-node</td>
+<td>每个节点运行，负责 Pod 网络和路由</td>
+</tr>
+<tr>
+<td>calico-kube-controllers</td>
+<td>同步 Kubernetes 网络相关资源</td>
+</tr>
+<tr>
+<td>Typha</td>
+<td>大规模集群中减少 API Server 连接压力</td>
+</tr>
+<tr>
+<td>Felix</td>
+<td>管理节点网络接口、路由、iptables/eBPF</td>
+</tr>
+<tr>
+<td>BIRD</td>
+<td>BGP 路由协议实现，适用于 BGP 模式</td>
+</tr>
+<tr>
+<td>IPAM</td>
+<td>Pod IP 地址分配</td>
+</tr>
+</tbody>
+</table>
+<p>Calico 支持几种主要网络模式：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>特点</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VXLAN</td>
+<td>Overlay 网络，部署简单</td>
+<td>普通云服务器、跨网段</td>
+</tr>
+<tr>
+<td>IPIP</td>
+<td>IP 隧道封装</td>
+<td>传统数据中心</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>原生三层路由</td>
+<td>具备路由控制能力的数据中心</td>
+</tr>
+<tr>
+<td>eBPF</td>
+<td>使用 eBPF 实现数据面</td>
+<td>高性能网络场景</td>
+</tr>
+</tbody>
+</table>
+<p><strong>建议：</strong></p>
+<ul>
+<li>k3s + VXLAN：优先推荐，部署简单。</li>
+<li>裸金属 + BGP：适合具备三层网络规划的环境。</li>
+<li>大规模集群：考虑 Typha。</li>
+<li>需要网络策略：使用 Calico NetworkPolicy。</li>
+</ul>
+<h4 id="1安装">1、安装</h4>
+<p>以 Calico 3.33.0 为例，先参考官方安装文档确认与当前 Kubernetes 版本兼容。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm repo add projectcalico https://docs.tigera.io/calico/charts
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">helm repo update
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 当前官方 Helm 安装方式将 CRD 独立成 Chart，需要单独安装。</span>
+</span></span><span class="line"><span class="cl">helm template calico-crds <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  projectcalico/crd.projectcalico.org.v1 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  --version v3.33.0 <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  <span class="p">|</span> kubectl apply --server-side -f -
+</span></span></code></pre></div><p>创建 <code>installation.yaml</code>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">operator.tigera.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Installation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">default</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">kubernetesProvider</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">cni</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">Calico</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">calicoNetwork</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">bgp</span><span class="p">:</span><span class="w"> </span><span class="l">Disabled</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ipPools</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">default-ipv4-ippool</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">blockSize</span><span class="p">:</span><span class="w"> </span><span class="m">26</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">cidr</span><span class="p">:</span><span class="w"> </span><span class="m">10.42.0.0</span><span class="l">/16</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">encapsulation</span><span class="p">:</span><span class="w"> </span><span class="l">VXLAN</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">natOutgoing</span><span class="p">:</span><span class="w"> </span><span class="l">Enabled</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">nodeSelector</span><span class="p">:</span><span class="w"> </span><span class="l">all()</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="l">kubectl apply -f installation.yaml</span><span class="w">
+</span></span></span></code></pre></div><h4 id="2calico-networkpolicy">2、Calico NetworkPolicy</h4>
+<p>Calico 最重要的功能之一是网络策略。</p>
+<p>它可以实现：</p>
+<ul>
+<li>Namespace 网络隔离</li>
+<li>Pod 之间访问控制</li>
+<li>限制外部访问</li>
+<li>限制数据库访问来源</li>
+<li>控制入站和出站流量</li>
+</ul>
+<p><strong>默认拒绝所有流量</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.k8s.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">NetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">default-deny</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podSelector</span><span class="p">:</span><span class="w"> </span>{}<span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">policyTypes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Ingress</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Egress</span><span class="w">
+</span></span></span></code></pre></div><pre tabindex="0"><code>kubectl apply -f default-deny.yaml
+</code></pre><p>这会阻止该 Namespace 内 Pod 的所有入站和出站流量。</p>
+<p>注意：应用前需要规划 DNS、数据库和其他必要的出站放行规则。</p>
+<p><strong>允许同 Namespace 内部通信</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.k8s.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">NetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">allow-same-namespace</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podSelector</span><span class="p">:</span><span class="w"> </span>{}<span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">policyTypes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Ingress</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Egress</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ingress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">from</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">podSelector</span><span class="p">:</span><span class="w"> </span>{}<span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">egress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">to</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">podSelector</span><span class="p">:</span><span class="w"> </span>{}<span class="w">
+</span></span></span></code></pre></div><p>允许指定应用访问数据库：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">networking.k8s.io/v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">NetworkPolicy</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">allow-postgresql</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">production</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">postgresql</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">policyTypes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Ingress</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">ingress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">from</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">podSelector</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l">backend</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l">TCP</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="m">5432</span><span class="w">
+</span></span></span></code></pre></div><h3 id="五flannel">五、Flannel</h3>
+<p>如果只需要基础网络功能，没有复杂 NetworkPolicy 需求，Flannel 仍然是很好的选择。</p>
+<p>k3s 默认使用 Flannel VXLAN。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="c"># /etc/rancher/k3s/config.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">flannel-backend</span><span class="p">:</span><span class="w"> </span><span class="l">vxlan</span><span class="w">
+</span></span></span></code></pre></div><p>如果所有节点在同一个二层网络，也可以考虑：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">flannel-backend</span><span class="p">:</span><span class="w"> </span><span class="l">host-gw</span><span class="w">
+</span></span></span></code></pre></div><p>两者区别：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>VXLAN</th>
+<th>Host-GW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网络封装</td>
+<td>有</td>
+<td>无</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>有额外开销</td>
+<td>通常更高</td>
+</tr>
+<tr>
+<td>跨子网</td>
+<td>支持</td>
+<td>不适合</td>
+</tr>
+<tr>
+<td>网络要求</td>
+<td>节点 IP 可达</td>
+<td>节点需要直接二层连通</td>
+</tr>
+<tr>
+<td>配置复杂度</td>
+<td>低</td>
+<td>低</td>
+</tr>
+</tbody>
+</table>
+<p>如果希望 Pod 网络通信加密：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">flannel-backend</span><span class="p">:</span><span class="w"> </span><span class="l">wireguard-native</span><span class="w">
+</span></span></span></code></pre></div></div><div class="post-footer" id="post-footer">
+    <div class="post-info">
+        <div class="post-info-line">
+            <div class="post-info-mod">
+                <span>Updated on 2026-11-28</span>
+            </div></div>
+        <div class="post-info-line">
+            <div class="post-info-md"></div>
+            <div class="post-info-share">
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-info-more">
+        <section class="post-tags"><i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/kube-cni/">kube-cni</a></section>
+        <section>
+            <span><a href="javascript:void(0);" onclick="window.history.back();">Back</a></span>&nbsp;|&nbsp;<span><a href="/">Home</a></span>
+        </section>
+    </div>
+
+    <div class="post-nav"><a href="/posts/2026-11-28-k8s-network/" class="prev" rel="prev" title="k8s-networkpolicy"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>k8s-networkpolicy</a>
+            <a href="/posts/2026-11-28-kube-vip/" class="next" rel="next" title="kube-vip">kube-vip<i class="fas fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
+</div>
+</article></div>
+            </main><footer class="footer">
+        <div class="footer-container"><div class="footer-line">
+                </div><div class="footer-line" itemscope itemtype="http://schema.org/CreativeWork"><span class="author" itemprop="copyrightHolder">&nbsp;<a href="/" target="_blank">serialt</a></span></div>
+        </div>
+    </footer></div>
+
+        <div id="fixed-buttons"><a href="#" id="back-to-top" class="fixed-button" title="Back to Top">
+                <i class="fas fa-arrow-up fa-fw" aria-hidden="true"></i>
+            </a><a href="#" id="view-comments" class="fixed-button" title="View Comments">
+                <i class="fas fa-comment fa-fw" aria-hidden="true"></i>
+            </a>
+        </div><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/autocomplete.js@0.38.1/dist/autocomplete.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lazysizes@5.3.2/lazysizes.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script><script type="text/javascript">window.config={"code":{"copyTitle":"Copy to clipboard","maxShownLines":80},"comment":{},"search":{"highlightTag":"em","lunrIndexURL":"/index.json","maxResultLength":10,"noResultsFound":"No results found","snippetLength":50,"type":"lunr"}};</script><script type="text/javascript" src="/js/theme.min.js"></script></body>
+</html>

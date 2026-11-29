@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>Cilium - Tag - Blog</title>
+        <link>https://serialt.github.io/tags/cilium/</link>
+        <description>Cilium - Tag - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sat, 28 Nov 2026 17:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/cilium/" rel="self" type="application/rss+xml" /><item>
+    <title>Cilium</title>
+    <link>https://serialt.github.io/posts/2026-11-28-cilium/</link>
+    <pubDate>Sat, 28 Nov 2026 17:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-28-cilium/</guid>
+    <description><![CDATA[Cilium Cilium 是一个基于 Linux eBPF 技术实现的 Kubernetes 网络插件（CNI），通过在 Linux 内核中运行 eBPF 程序，实现网络数据转发、安全策略和流量观测。 传统 CNI 通常依赖 Linux Bridg]]></description>
+</item>
+</channel>
+</rss>

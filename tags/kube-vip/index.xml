@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>kube-vip - Tag - Blog</title>
+        <link>https://serialt.github.io/tags/kube-vip/</link>
+        <description>kube-vip - Tag - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sat, 28 Nov 2026 20:46:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/kube-vip/" rel="self" type="application/rss+xml" /><item>
+    <title>kube-vip</title>
+    <link>https://serialt.github.io/posts/2026-11-28-kube-vip/</link>
+    <pubDate>Sat, 28 Nov 2026 20:46:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-28-kube-vip/</guid>
+    <description><![CDATA[Kube-vip 在 kube-vip 出现之前，Kubernetes 集群的高可用方案依赖 Haproxy 加 Keepalive、Nginx 或者 sealos 推出的基于 IPVS 技术的 LVScare 等实现，LB方案用 Met]]></description>
+</item>
+</channel>
+</rss>

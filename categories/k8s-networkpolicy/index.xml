@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>k8s-networkpolicy - Category - Blog</title>
+        <link>https://serialt.github.io/categories/k8s-networkpolicy/</link>
+        <description>k8s-networkpolicy - Category - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sat, 28 Nov 2026 18:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/categories/k8s-networkpolicy/" rel="self" type="application/rss+xml" /><item>
+    <title>k8s-networkpolicy</title>
+    <link>https://serialt.github.io/posts/2026-11-28-k8s-network/</link>
+    <pubDate>Sat, 28 Nov 2026 18:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-28-k8s-network/</guid>
+    <description><![CDATA[NetworkPolicy NetworkPolicy 是 Kubernetes 提供的网络访问控制机制，用于限制 Pod 之间、Pod 与外部网络之间的通信。 可以把它理解为 Kubernetes 中的 Pod 级防火墙，通过定义允许的流量规则，实现网络]]></description>
+</item>
+</channel>
+</rss>

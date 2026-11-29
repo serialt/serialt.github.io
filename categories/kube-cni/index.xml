@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>kube-cni - Category - Blog</title>
+        <link>https://serialt.github.io/categories/kube-cni/</link>
+        <description>kube-cni - Category - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sat, 28 Nov 2026 19:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/categories/kube-cni/" rel="self" type="application/rss+xml" /><item>
+    <title>kube-cni</title>
+    <link>https://serialt.github.io/posts/2026-11-28-kube-cni/</link>
+    <pubDate>Sat, 28 Nov 2026 19:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-28-kube-cni/</guid>
+    <description><![CDATA[CNI CNI 选型主要取决于集群规模、网络性能、网络策略、安全隔离以及是否需要 BGP、eBPF 等能力。 一、常见 CNI Cilium (生产环境优先考虑) 基于 eBPF，提]]></description>
+</item>
+</channel>
+</rss>

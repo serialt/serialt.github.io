@@ -90,35 +90,35 @@
     </div><main class="main">
                 <div class="container"><div class="page home" data-home="posts"><div class="home-profile"><div class="home-subtitle"><div id="id-1" class="typeit"></div></div><div class="links"><a href="https://github.com/https://github.com/serialt" title="GitHub" target="_blank" rel="noopener noreffer me"><i class="fab fa-github fa-fw" aria-hidden="true"></i></a></div></div>
 <article class="single summary" itemscope itemtype="http://schema.org/Article"><h1 class="single-title" itemprop="name headline">
-        <a href="/posts/2026-11-25-redis/">redis</a>
-    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-25">2026-11-25</time></span>&nbsp;<span class="post-category">included in <a href="/categories/devops/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>DevOps</a></span></div><div class="content">Redis Redis 特点 开源数据库 配置简单 支持内存存储数据 支持持久化存储数据 datafile 数据文件 *.rdb aof(append only file)文件，日志文件 支持多实例部署 支持主从复制、集群 支持事务</div><div class="post-footer">
-        <a href="/posts/2026-11-25-redis/">Read More</a><div class="post-tags">
-                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/redis/">redis</a></div></div>
+        <a href="/posts/2026-11-29-k8s-extend/">k8s-extend</a>
+    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-29">2026-11-29</time></span>&nbsp;<span class="post-category">included in <a href="/categories/k8s-extend/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s-extend</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div><div class="content">K8s 调度机制 Kubernetes 调度（Scheduling）是 Kubernetes 核心机制之一，主要负责决定 Pod 应该运行在哪个 Node 节点上。 通常需要通过以下机制控制 Pod 的调度行为： 1）N</div><div class="post-footer">
+        <a href="/posts/2026-11-29-k8s-extend/">Read More</a><div class="post-tags">
+                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/k8s-extend/">k8s-extend</a></div></div>
 </article><article class="single summary" itemscope itemtype="http://schema.org/Article"><h1 class="single-title" itemprop="name headline">
-        <a href="/posts/2026-11-25-postgresql/">postgresql</a>
-    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-25">2026-11-25</time></span>&nbsp;<span class="post-category">included in <a href="/categories/database/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>Database</a></span></div><div class="content">PostgreSQL 一、安装 docker 安装 # docker-compose.yaml version: &#34;3&#34; services: postgres10-5432: image: &#34;postgres:10-bullseye&#34; container_name: postgres10-5432 shm_size: &#34;1gb&#34; restart: always ports: - &#34;5432:5432&#34; volumes: - /data/postgresql:/var/lib/postgresql/data - $PWD/init.sql:/docker-entrypoint-initdb.d/init.sql environment: - POSTGRES_PASSWORD=xxxxxxxxxxx # init.sql CREATE USER db_user WITH CREATEDB ENCRYPTED PASSWORD &#39;xxxxxxxxxx&#39;; alter user db_user superuser; mac ### install # 安装指定版本需要加@,例如 @14 brew install postgresql@14 # 查</div><div class="post-footer">
-        <a href="/posts/2026-11-25-postgresql/">Read More</a><div class="post-tags">
-                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/pg/">pg</a>,&nbsp;<a href="/tags/postgresql/">postgresql</a>,&nbsp;<a href="/tags/db/">db</a></div></div>
+        <a href="/posts/2026-11-29-istio/">istio</a>
+    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-29">2026-11-29</time></span>&nbsp;<span class="post-category">included in <a href="/categories/istio/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>istio</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div><div class="content">Istio 一、介绍 Istio 是一个服务网格（Service Mesh），主要用于管理 Kubernetes 集群内部服务之间的通信。 核心能力： 流量管理：路由、灰度发布、金丝雀发布、</div><div class="post-footer">
+        <a href="/posts/2026-11-29-istio/">Read More</a><div class="post-tags">
+                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/istio/">istio</a></div></div>
 </article><article class="single summary" itemscope itemtype="http://schema.org/Article"><h1 class="single-title" itemprop="name headline">
-        <a href="/posts/2026-11-08-grpc-go/">gRPC</a>
-    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-08">2026-11-08</time></span>&nbsp;<span class="post-category">included in <a href="/categories/grpc/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>grpc</a>&nbsp;<a href="/categories/grpc-go/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>grpc-go</a></span></div><div class="content">1、gRPC Go 简介 gRPC 是 Google 开源的高性能、跨语言的 RPC 框架，基于 HTTP/2 协议和 Protocol Buffers 序列化机制。gRPC Go（grpc-go）是 gRPC 官方提供的 Go 语言实现，广</div><div class="post-footer">
-        <a href="/posts/2026-11-08-grpc-go/">Read More</a><div class="post-tags">
-                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/grpc/">grpc</a></div></div>
+        <a href="/posts/2026-11-28-kube-vip/">kube-vip</a>
+    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-28">2026-11-28</time></span>&nbsp;<span class="post-category">included in <a href="/categories/kube-vip/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>kube-vip</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div><div class="content">Kube-vip 在 kube-vip 出现之前，Kubernetes 集群的高可用方案依赖 Haproxy 加 Keepalive、Nginx 或者 sealos 推出的基于 IPVS 技术的 LVScare 等实现，LB方案用 Met</div><div class="post-footer">
+        <a href="/posts/2026-11-28-kube-vip/">Read More</a><div class="post-tags">
+                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/kube-vip/">kube-vip</a></div></div>
 </article><article class="single summary" itemscope itemtype="http://schema.org/Article"><h1 class="single-title" itemprop="name headline">
-        <a href="/posts/2026-11-05-nats/">nats</a>
-    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-05">2026-11-05</time></span>&nbsp;<span class="post-category">included in <a href="/categories/nats/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>nats</a></span></div><div class="content">NATS https://robustmq.com/zh/Blogs/38 1、简介 NATS 是一个简单、安全、高性能的开源消息系统，专为云原生应用、IoT 消息和微服务架构设计。它提供轻量级的发布/订阅、请求/响应和队列</div><div class="post-footer">
-        <a href="/posts/2026-11-05-nats/">Read More</a><div class="post-tags">
-                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/nats/">nats</a></div></div>
+        <a href="/posts/2026-11-28-kube-cni/">kube-cni</a>
+    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-28">2026-11-28</time></span>&nbsp;<span class="post-category">included in <a href="/categories/kube-cni/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>kube-cni</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div><div class="content">CNI CNI 选型主要取决于集群规模、网络性能、网络策略、安全隔离以及是否需要 BGP、eBPF 等能力。 一、常见 CNI Cilium (生产环境优先考虑) 基于 eBPF，提</div><div class="post-footer">
+        <a href="/posts/2026-11-28-kube-cni/">Read More</a><div class="post-tags">
+                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/kube-cni/">kube-cni</a></div></div>
 </article><article class="single summary" itemscope itemtype="http://schema.org/Article"><h1 class="single-title" itemprop="name headline">
-        <a href="/posts/2026-11-04-silo/">Silo</a>
-    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-04">2026-11-04</time></span>&nbsp;<span class="post-category">included in <a href="/categories/s3/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>s3</a>&nbsp;<a href="/categories/silo/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>silo</a></span></div><div class="content">Silo Silo 是 Pigsty 社区维护的 MinIO 分支，旨在为现有 MinIO 部署提供持续的发行与安全维护路径，同时保留 S3 API、MINIO_* 环境变量、磁盘格式等兼容契约。 安装和</div><div class="post-footer">
-        <a href="/posts/2026-11-04-silo/">Read More</a><div class="post-tags">
-                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/silo/">silo</a></div></div>
+        <a href="/posts/2026-11-28-k8s-network/">k8s-networkpolicy</a>
+    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-28">2026-11-28</time></span>&nbsp;<span class="post-category">included in <a href="/categories/k8s-networkpolicy/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s-networkpolicy</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div><div class="content">NetworkPolicy NetworkPolicy 是 Kubernetes 提供的网络访问控制机制，用于限制 Pod 之间、Pod 与外部网络之间的通信。 可以把它理解为 Kubernetes 中的 Pod 级防火墙，通过定义允许的流量规则，实现网络</div><div class="post-footer">
+        <a href="/posts/2026-11-28-k8s-network/">Read More</a><div class="post-tags">
+                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/k8s-networkpolicy/">k8s-networkpolicy</a></div></div>
 </article><article class="single summary" itemscope itemtype="http://schema.org/Article"><h1 class="single-title" itemprop="name headline">
-        <a href="/posts/2026-09-12-mbot2/">mbot2</a>
-    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-09-12">2026-09-12</time></span>&nbsp;<span class="post-category">included in <a href="/categories/mqtt/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>mqtt</a>&nbsp;<a href="/categories/bot/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>bot</a></span></div><div class="content">mbot2 https://github.com/krabt/mbot2 mbot2 是一个小型 MQTT 设备管理示例，由 MQTT Broker 和设备客户端两个独立的 Go 模块组成： mkrab：支持账号认证、角色 ACL、消息持久化和 Web 管理界面的 MQTT Br</div><div class="post-footer">
-        <a href="/posts/2026-09-12-mbot2/">Read More</a><div class="post-tags">
-                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/mbot2/">mbot2</a></div></div>
+        <a href="/posts/2026-11-28-cilium/">Cilium</a>
+    </h1><div class="post-meta"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-publish">published on <time datetime="2026-11-28">2026-11-28</time></span>&nbsp;<span class="post-category">included in <a href="/categories/cilium/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>Cilium</a>&nbsp;<a href="/categories/k8s/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>k8s</a></span></div><div class="content">Cilium Cilium 是一个基于 Linux eBPF 技术实现的 Kubernetes 网络插件（CNI），通过在 Linux 内核中运行 eBPF 程序，实现网络数据转发、安全策略和流量观测。 传统 CNI 通常依赖 Linux Bridg</div><div class="post-footer">
+        <a href="/posts/2026-11-28-cilium/">Read More</a><div class="post-tags">
+                <i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/cilium/">Cilium</a></div></div>
 </article><ul class="pagination"><li class="page-item active">
                     <span class="page-link">
                         <a href="/">1</a>
@@ -135,7 +135,7 @@
                     <span class="page-link" aria-hidden="true">&hellip;</span>
                 </li><li class="page-item ">
                     <span class="page-link">
-                        <a href="/page/25/">25</a>
+                        <a href="/page/26/">26</a>
                     </span>
                 </li></ul></div></div>
             </main><footer class="footer">

@@ -4,7 +4,55 @@
         <link>https://serialt.github.io/categories/k8s/</link>
         <description>k8s - Category - Blog</description>
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
-            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 11 Aug 2024 19:34:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/categories/k8s/" rel="self" type="application/rss+xml" /><item>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/categories/k8s/" rel="self" type="application/rss+xml" /><item>
+    <title>k8s-extend</title>
+    <link>https://serialt.github.io/posts/2026-11-29-k8s-extend/</link>
+    <pubDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-29-k8s-extend/</guid>
+    <description><![CDATA[K8s 调度机制 Kubernetes 调度（Scheduling）是 Kubernetes 核心机制之一，主要负责决定 Pod 应该运行在哪个 Node 节点上。 通常需要通过以下机制控制 Pod 的调度行为： 1）N]]></description>
+</item>
+<item>
+    <title>istio</title>
+    <link>https://serialt.github.io/posts/2026-11-29-istio/</link>
+    <pubDate>Sun, 29 Nov 2026 10:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-29-istio/</guid>
+    <description><![CDATA[Istio 一、介绍 Istio 是一个服务网格（Service Mesh），主要用于管理 Kubernetes 集群内部服务之间的通信。 核心能力： 流量管理：路由、灰度发布、金丝雀发布、]]></description>
+</item>
+<item>
+    <title>kube-vip</title>
+    <link>https://serialt.github.io/posts/2026-11-28-kube-vip/</link>
+    <pubDate>Sat, 28 Nov 2026 20:46:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-28-kube-vip/</guid>
+    <description><![CDATA[Kube-vip 在 kube-vip 出现之前，Kubernetes 集群的高可用方案依赖 Haproxy 加 Keepalive、Nginx 或者 sealos 推出的基于 IPVS 技术的 LVScare 等实现，LB方案用 Met]]></description>
+</item>
+<item>
+    <title>kube-cni</title>
+    <link>https://serialt.github.io/posts/2026-11-28-kube-cni/</link>
+    <pubDate>Sat, 28 Nov 2026 19:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-28-kube-cni/</guid>
+    <description><![CDATA[CNI CNI 选型主要取决于集群规模、网络性能、网络策略、安全隔离以及是否需要 BGP、eBPF 等能力。 一、常见 CNI Cilium (生产环境优先考虑) 基于 eBPF，提]]></description>
+</item>
+<item>
+    <title>k8s-networkpolicy</title>
+    <link>https://serialt.github.io/posts/2026-11-28-k8s-network/</link>
+    <pubDate>Sat, 28 Nov 2026 18:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-28-k8s-network/</guid>
+    <description><![CDATA[NetworkPolicy NetworkPolicy 是 Kubernetes 提供的网络访问控制机制，用于限制 Pod 之间、Pod 与外部网络之间的通信。 可以把它理解为 Kubernetes 中的 Pod 级防火墙，通过定义允许的流量规则，实现网络]]></description>
+</item>
+<item>
+    <title>Cilium</title>
+    <link>https://serialt.github.io/posts/2026-11-28-cilium/</link>
+    <pubDate>Sat, 28 Nov 2026 17:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-28-cilium/</guid>
+    <description><![CDATA[Cilium Cilium 是一个基于 Linux eBPF 技术实现的 Kubernetes 网络插件（CNI），通过在 Linux 内核中运行 eBPF 程序，实现网络数据转发、安全策略和流量观测。 传统 CNI 通常依赖 Linux Bridg]]></description>
+</item>
+<item>
     <title>metallb</title>
     <link>https://serialt.github.io/posts/2024-08-11-metallb/</link>
     <pubDate>Sun, 11 Aug 2024 19:34:27 &#43;0800</pubDate>
@@ -35,30 +83,6 @@
     <author>serialt</author>
     <guid>https://serialt.github.io/posts/2024-08-11-k8s-metallb-istio/</guid>
     <description><![CDATA[服务暴露 一、metallb helm repo add metallb https://metallb.github.io/metallb helm install metallb metallb/metallb --version=0.13.7 -n metallb-system --create-namespace helm repo add serialt https://serialt.github.io/helm-charts helm install metallb-config serialt/metallb-config --set &#34;ipPoolRange=192.168.80.40-192.168.80.49&#34; -n metallb-system --version 0.0.1 helm 测试： https://artifacthub.io/packages/helm/bitnami/nginx $ helm repo add bitnami https://charts.bitnami.com/bitnami $ helm install my-release bitnami/nginx [root@localhost k3s]# kubectl get svc NAME TYPE CLUSTER-IP EXTERNAL-IP PORT(S) AGE kubernetes ClusterIP]]></description>
-</item>
-<item>
-    <title>k8s-doc</title>
-    <link>https://serialt.github.io/posts/2024-08-11-k8s-doc/</link>
-    <pubDate>Sun, 11 Aug 2024 19:30:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2024-08-11-k8s-doc/</guid>
-    <description><![CDATA[k8s doc 1、节点加入失败 日志信息 ...... [control-plane] Creating static Pod manifest for &#34;kube-controller-manager&#34; W0329 00:01:51.364121 19209 manifests.go:214] the default kube-apiserver authorization-mode is &#34;Node,RBAC&#34;; using &#34;Node,RBAC&#34; [control-plane] Creating static Pod manifest for &#34;kube-scheduler&#34; W0329 00:01:51.373807 19209 manifests.go:214] the default kube-apiserver authorization-mode is &#34;Node,RBAC&#34;; using &#34;Node,RBAC&#34; [check-etcd] Checking that the etcd cluster is healthy error execution phase check-etcd: etcd cluster is not healthy:]]></description>
-</item>
-<item>
-    <title>Ingress-Nginx</title>
-    <link>https://serialt.github.io/posts/2024-08-11-ingress-nginx/</link>
-    <pubDate>Sun, 11 Aug 2024 19:27:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2024-08-11-ingress-nginx/</guid>
-    <description><![CDATA[Ingress-Nginx kubernetes中暴露服务的三种方式： ClusterIP NodePort LoadBalance ​ 这几种方式都是在service的维度提供的，service的作用体现在两个方面，对集群内]]></description>
-</item>
-<item>
-    <title>containerd-exit-code</title>
-    <link>https://serialt.github.io/posts/2024-08-11-containerd-exit/</link>
-    <pubDate>Sun, 11 Aug 2024 19:26:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2024-08-11-containerd-exit/</guid>
-    <description><![CDATA[容器退出状态码 参考链接：https://blog.hdls.me/16581348863966.html 当容器终止时，容器引擎使用退出码来报]]></description>
 </item>
 </channel>
 </rss>

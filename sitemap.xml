@@ -2,13 +2,32 @@
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
     xmlns:xhtml="http://www.w3.org/1999/xhtml"
     ><url>
-            <loc>https://serialt.github.io/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/categories/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/</loc><lastmod>2026-11-29T11:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/</loc><lastmod>2026-11-29T11:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/k8s/</loc><lastmod>2026-11-29T11:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/k8s-extend/</loc><lastmod>2026-11-29T11:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/k8s-extend/</loc><lastmod>2026-11-29T11:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/2026-11-29-k8s-extend/</loc><lastmod>2026-11-29T11:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/</loc><lastmod>2026-11-29T11:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/</loc><lastmod>2026-11-29T11:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/istio/</loc><lastmod>2026-11-29T10:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/istio/</loc><lastmod>2026-11-29T10:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/2026-11-29-istio/</loc><lastmod>2026-11-29T10:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/kube-vip/</loc><lastmod>2026-11-28T20:46:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/kube-vip/</loc><lastmod>2026-11-28T20:46:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/2026-11-28-kube-vip/</loc><lastmod>2026-11-28T20:46:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/kube-cni/</loc><lastmod>2026-11-28T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/kube-cni/</loc><lastmod>2026-11-28T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/2026-11-28-kube-cni/</loc><lastmod>2026-11-28T19:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/k8s-networkpolicy/</loc><lastmod>2026-11-28T18:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/k8s-networkpolicy/</loc><lastmod>2026-11-28T18:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/2026-11-28-k8s-network/</loc><lastmod>2026-11-28T18:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/tags/cilium/</loc><lastmod>2026-11-28T17:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/categories/cilium/</loc><lastmod>2026-11-28T17:45:27&#43;08:00</lastmod></url><url>
+            <loc>https://serialt.github.io/posts/2026-11-28-cilium/</loc><lastmod>2026-11-28T17:45:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/categories/devops/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/posts/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/redis/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2026-11-25-redis/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/tags/</loc><lastmod>2026-11-25T19:45:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/categories/database/</loc><lastmod>2026-11-25T11:30:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/db/</loc><lastmod>2026-11-25T11:30:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/pg/</loc><lastmod>2026-11-25T11:30:27&#43;08:00</lastmod></url><url>
@@ -145,7 +164,6 @@
             <loc>https://serialt.github.io/posts/skopeo/</loc><lastmod>2024-08-19T20:26:42&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/handbook/</loc><lastmod>2024-08-11T19:39:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2024-08-29-other/</loc><lastmod>2024-08-11T19:39:27&#43;08:00</lastmod></url><url>
-            <loc>https://serialt.github.io/categories/k8s/</loc><lastmod>2024-08-11T19:34:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/metallb/</loc><lastmod>2024-08-11T19:34:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/posts/2024-08-11-metallb/</loc><lastmod>2024-08-11T19:34:27&#43;08:00</lastmod></url><url>
             <loc>https://serialt.github.io/tags/kubeadm/</loc><lastmod>2024-08-11T19:33:27&#43;08:00</lastmod></url><url>

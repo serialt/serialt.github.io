@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>istio - Category - Blog</title>
+        <link>https://serialt.github.io/categories/istio/</link>
+        <description>istio - Category - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 29 Nov 2026 10:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/categories/istio/" rel="self" type="application/rss+xml" /><item>
+    <title>istio</title>
+    <link>https://serialt.github.io/posts/2026-11-29-istio/</link>
+    <pubDate>Sun, 29 Nov 2026 10:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-29-istio/</guid>
+    <description><![CDATA[Istio 一、介绍 Istio 是一个服务网格（Service Mesh），主要用于管理 Kubernetes 集群内部服务之间的通信。 核心能力： 流量管理：路由、灰度发布、金丝雀发布、]]></description>
+</item>
+</channel>
+</rss>

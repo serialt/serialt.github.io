@@ -4,7 +4,55 @@
         <link>https://serialt.github.io/tags/</link>
         <description>Tags - Tag - Blog</description>
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
-            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Wed, 25 Nov 2026 19:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/" rel="self" type="application/rss+xml" /><item>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/" rel="self" type="application/rss+xml" /><item>
+    <title>k8s-extend</title>
+    <link>https://serialt.github.io/tags/k8s-extend/</link>
+    <pubDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/k8s-extend/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>istio</title>
+    <link>https://serialt.github.io/tags/istio/</link>
+    <pubDate>Sun, 29 Nov 2026 10:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/istio/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>kube-vip</title>
+    <link>https://serialt.github.io/tags/kube-vip/</link>
+    <pubDate>Sat, 28 Nov 2026 20:46:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/kube-vip/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>kube-cni</title>
+    <link>https://serialt.github.io/tags/kube-cni/</link>
+    <pubDate>Sat, 28 Nov 2026 19:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/kube-cni/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>k8s-networkpolicy</title>
+    <link>https://serialt.github.io/tags/k8s-networkpolicy/</link>
+    <pubDate>Sat, 28 Nov 2026 18:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/k8s-networkpolicy/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>Cilium</title>
+    <link>https://serialt.github.io/tags/cilium/</link>
+    <pubDate>Sat, 28 Nov 2026 17:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/cilium/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
     <title>redis</title>
     <link>https://serialt.github.io/tags/redis/</link>
     <pubDate>Wed, 25 Nov 2026 19:45:27 &#43;0800</pubDate>
@@ -34,54 +82,6 @@
     <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
     <author>serialt</author>
     <guid>https://serialt.github.io/tags/postgresql/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>grpc</title>
-    <link>https://serialt.github.io/tags/grpc/</link>
-    <pubDate>Sun, 08 Nov 2026 22:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/grpc/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>nats</title>
-    <link>https://serialt.github.io/tags/nats/</link>
-    <pubDate>Thu, 05 Nov 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/nats/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>silo</title>
-    <link>https://serialt.github.io/tags/silo/</link>
-    <pubDate>Wed, 04 Nov 2026 22:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/silo/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>mbot2</title>
-    <link>https://serialt.github.io/tags/mbot2/</link>
-    <pubDate>Sat, 12 Sep 2026 22:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/mbot2/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>vaults3</title>
-    <link>https://serialt.github.io/tags/vaults3/</link>
-    <pubDate>Sat, 12 Sep 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/vaults3/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>dev-tf</title>
-    <link>https://serialt.github.io/tags/dev-tf/</link>
-    <pubDate>Sun, 06 Sep 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/dev-tf/</guid>
     <description><![CDATA[]]></description>
 </item>
 </channel>

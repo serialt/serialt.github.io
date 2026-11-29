@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>k8s-extend - Tag - Blog</title>
+        <link>https://serialt.github.io/tags/k8s-extend/</link>
+        <description>k8s-extend - Tag - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/k8s-extend/" rel="self" type="application/rss+xml" /><item>
+    <title>k8s-extend</title>
+    <link>https://serialt.github.io/posts/2026-11-29-k8s-extend/</link>
+    <pubDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-11-29-k8s-extend/</guid>
+    <description><![CDATA[K8s 调度机制 Kubernetes 调度（Scheduling）是 Kubernetes 核心机制之一，主要负责决定 Pod 应该运行在哪个 Node 节点上。 通常需要通过以下机制控制 Pod 的调度行为： 1）N]]></description>
+</item>
+</channel>
+</rss>
