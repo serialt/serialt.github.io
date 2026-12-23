@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>kkrepo - Category - Blog</title>
+        <link>https://serialt.github.io/categories/kkrepo/</link>
+        <description>kkrepo - Category - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Mon, 07 Dec 2026 11:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/categories/kkrepo/" rel="self" type="application/rss+xml" /><item>
+    <title>kkrepo</title>
+    <link>https://serialt.github.io/posts/2026-12-07-kkrepo/</link>
+    <pubDate>Mon, 07 Dec 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-07-kkrepo/</guid>
+    <description><![CDATA[kkRepo 一、介绍 kkRepo 是一个由社区驱动的开源、自托管制品仓库，旨在解决 Sonatype Nexus 社区版的各类限制与痛点，为社区提供开放、可靠且可持续演进的制品管理方案。 可以]]></description>
+</item>
+</channel>
+</rss>

@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>openartifact - Tag - Blog</title>
+        <link>https://serialt.github.io/tags/openartifact/</link>
+        <description>openartifact - Tag - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Mon, 07 Dec 2026 12:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/openartifact/" rel="self" type="application/rss+xml" /><item>
+    <title>openartifact</title>
+    <link>https://serialt.github.io/posts/2026-12-07-oa/</link>
+    <pubDate>Mon, 07 Dec 2026 12:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-07-oa/</guid>
+    <description><![CDATA[OpenArtifact 用单个 Go 二进制文件 + PostgreSQL，替代 Nexus / Artifactory，统一托管多种包格式，内置权限、SSO 和漏洞扫描。 一、概述 1、核心]]></description>
+</item>
+</channel>
+</rss>

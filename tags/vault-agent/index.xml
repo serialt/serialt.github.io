@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>vault-agent - Tag - Blog</title>
+        <link>https://serialt.github.io/tags/vault-agent/</link>
+        <description>vault-agent - Tag - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sat, 19 Dec 2026 11:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/vault-agent/" rel="self" type="application/rss+xml" /><item>
+    <title>vault-agent</title>
+    <link>https://serialt.github.io/posts/2026-12-19-vault-agent/</link>
+    <pubDate>Sat, 19 Dec 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-19-vault-agent/</guid>
+    <description><![CDATA[Vault Agent Injector Vault Agent Injector 是 HashiCorp 官方提供的 Kubernetes 集成组件，本质上是一个 Mutation Webhook Controller。它通过拦截 Pod 的创建事件，自动向 Pod 中注入 Vault Agent 容器，将 Vault 中的密钥渲染]]></description>
+</item>
+</channel>
+</rss>

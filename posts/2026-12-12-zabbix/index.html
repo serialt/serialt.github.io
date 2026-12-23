@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noodp" />
+        <title>zabbix - Blog</title><meta name="Description" content="This is my cool site"><meta property="og:title" content="zabbix" />
+<meta property="og:description" content="Zabbix 一、介绍 Zabbix 是一个开源的企业级监控平台，支持基础设施、操作系统、网络设备、数据库、应用程序和云资源监控。 主要功能： 功能 说明 主机监控 CPU、内" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://serialt.github.io/posts/2026-12-12-zabbix/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-12-07T13:45:27+08:00" />
+<meta property="article:modified_time" content="2026-12-07T13:45:27+08:00" /><meta property="og:site_name" content="Log" />
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="zabbix"/>
+<meta name="twitter:description" content="Zabbix 一、介绍 Zabbix 是一个开源的企业级监控平台，支持基础设施、操作系统、网络设备、数据库、应用程序和云资源监控。 主要功能： 功能 说明 主机监控 CPU、内"/>
+<meta name="application-name" content="My cool site">
+<meta name="apple-mobile-web-app-title" content="My cool site"><meta name="theme-color" content="#ffffff"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2026-12-12-zabbix/" /><link rel="prev" href="https://serialt.github.io/posts/2026-12-07-oa/" /><link rel="next" href="https://serialt.github.io/posts/2026-12-19-vault-agent/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"></noscript><link rel="preload" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></noscript><script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "BlogPosting",
+        "headline": "zabbix",
+        "inLanguage": "zh-CN",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https:\/\/serialt.github.io\/posts\/2026-12-12-zabbix\/"
+        },"genre": "posts","keywords": "zabbix","wordcount":  3839 ,
+        "url": "https:\/\/serialt.github.io\/posts\/2026-12-12-zabbix\/","datePublished": "2026-12-07T13:45:27+08:00","dateModified": "2026-12-07T13:45:27+08:00","publisher": {
+            "@type": "Organization",
+            "name": ""},"author": {
+                "@type": "Person",
+                "name": "serialt"
+            },"description": ""
+    }
+    </script></head>
+    <body data-header-desktop="fixed" data-header-mobile="auto"><script type="text/javascript">(window.localStorage && localStorage.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('theme', 'dark');</script>
+
+        <div id="mask"></div><div class="wrapper"><header class="desktop" id="header-desktop">
+    <div class="header-wrapper">
+        <div class="header-title">
+            <a href="/" title="Blog">记录</a>
+        </div>
+        <div class="menu">
+            <div class="menu-inner"><a class="menu-item" href="/posts/"> 文章 </a><a class="menu-item" href="/tags/"> 标签 </a><a class="menu-item" href="/categories/"> 分类 </a><span class="menu-item delimiter"></span><span class="menu-item search" id="search-desktop">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-desktop">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-desktop">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </span><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                    <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+                </a></div>
+        </div>
+    </div>
+</header><header class="mobile" id="header-mobile">
+    <div class="header-container">
+        <div class="header-wrapper">
+            <div class="header-title">
+                <a href="/" title="Blog">记录</a>
+            </div>
+            <div class="menu-toggle" id="menu-toggle-mobile">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="menu" id="menu-mobile"><div class="search-wrapper">
+                    <div class="search mobile" id="search-mobile">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-mobile">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-mobile">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+                        Cancel
+                    </a>
+                </div><a class="menu-item" href="/posts/" title="">文章</a><a class="menu-item" href="/tags/" title="">标签</a><a class="menu-item" href="/categories/" title="">分类</a><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+            </a></div>
+    </div>
+</header><div class="search-dropdown desktop">
+        <div id="search-dropdown-desktop"></div>
+    </div>
+    <div class="search-dropdown mobile">
+        <div id="search-dropdown-mobile"></div>
+    </div><main class="main">
+                <div class="container"><div class="toc" id="toc-auto">
+            <h2 class="toc-title">Contents</h2>
+            <div class="toc-content" id="toc-content-auto"></div>
+        </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">zabbix</h1><div class="post-meta">
+            <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/zabbix/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>zabbix</a></span></div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-12-07">2026-12-07</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;3839 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;8 minutes&nbsp;</div>
+        </div><div class="details toc" id="toc-static"  data-kept="">
+                <div class="details-summary toc-title">
+                    <span>Contents</span>
+                    <span><i class="details-icon fas fa-angle-right" aria-hidden="true"></i></span>
+                </div>
+                <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ul>
+    <li><a href="#zabbix">Zabbix</a>
+      <ul>
+        <li><a href="#一介绍">一、介绍</a></li>
+        <li><a href="#二安装部署">二、安装部署</a></li>
+        <li><a href="#三监控项">三、监控项</a></li>
+        <li><a href="#四触发器">四、触发器</a></li>
+        <li><a href="#五动作">五、动作</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav></div>
+            </div><div class="content" id="content"><h2 id="zabbix">Zabbix</h2>
+<h3 id="一介绍">一、介绍</h3>
+<p><strong>Zabbix</strong> 是一个开源的企业级监控平台，支持基础设施、操作系统、网络设备、数据库、应用程序和云资源监控。</p>
+<p>主要功能：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主机监控</td>
+<td>CPU、内存、磁盘、网络</td>
+</tr>
+<tr>
+<td>服务监控</td>
+<td>HTTP、TCP、DNS、SSH</td>
+</tr>
+<tr>
+<td>应用监控</td>
+<td>MySQL、PostgreSQL、Redis、Nginx</td>
+</tr>
+<tr>
+<td>网络监控</td>
+<td>SNMP、ICMP、网络设备</td>
+</tr>
+<tr>
+<td>日志监控</td>
+<td>日志采集、关键字匹配</td>
+</tr>
+<tr>
+<td>告警</td>
+<td>邮件、Webhook、钉钉、飞书</td>
+</tr>
+<tr>
+<td>自动发现</td>
+<td>自动发现主机、接口和服务</td>
+</tr>
+<tr>
+<td>可视化</td>
+<td>Dashboard、Graphs、Maps</td>
+</tr>
+<tr>
+<td>分布式监控</td>
+<td>Proxy 代理监控</td>
+</tr>
+<tr>
+<td>API</td>
+<td>自动化管理、Terraform 集成</td>
+</tr>
+</tbody>
+</table>
+<h4 id="1核心架构">1、核心架构</h4>
+<p><img
+        class="lazyload"
+        src="/svg/loading.min.svg"
+        data-src="images/o2skavNuY0HoB_j7C7-Hzo5ZXyUKUodnXwMo8zB4Xr-7T8tPqqtjYANeIlna31iPHBBQgG_YbkNANE9HXG__FywzVgV4lj0ZxjTgP8hA4bYRZIDFssOdPbPD5o8-NtMJVg8Ff-U86e_NuE-FwyQ8cNxXEDw3iIHEH2tZ8hSL547a8YbhxPp3t6Vm1KvbqmXa.jpeg"
+        data-srcset="images/o2skavNuY0HoB_j7C7-Hzo5ZXyUKUodnXwMo8zB4Xr-7T8tPqqtjYANeIlna31iPHBBQgG_YbkNANE9HXG__FywzVgV4lj0ZxjTgP8hA4bYRZIDFssOdPbPD5o8-NtMJVg8Ff-U86e_NuE-FwyQ8cNxXEDw3iIHEH2tZ8hSL547a8YbhxPp3t6Vm1KvbqmXa.jpeg, images/o2skavNuY0HoB_j7C7-Hzo5ZXyUKUodnXwMo8zB4Xr-7T8tPqqtjYANeIlna31iPHBBQgG_YbkNANE9HXG__FywzVgV4lj0ZxjTgP8hA4bYRZIDFssOdPbPD5o8-NtMJVg8Ff-U86e_NuE-FwyQ8cNxXEDw3iIHEH2tZ8hSL547a8YbhxPp3t6Vm1KvbqmXa.jpeg 1.5x, images/o2skavNuY0HoB_j7C7-Hzo5ZXyUKUodnXwMo8zB4Xr-7T8tPqqtjYANeIlna31iPHBBQgG_YbkNANE9HXG__FywzVgV4lj0ZxjTgP8hA4bYRZIDFssOdPbPD5o8-NtMJVg8Ff-U86e_NuE-FwyQ8cNxXEDw3iIHEH2tZ8hSL547a8YbhxPp3t6Vm1KvbqmXa.jpeg 2x"
+        data-sizes="auto"
+        alt="images/o2skavNuY0HoB_j7C7-Hzo5ZXyUKUodnXwMo8zB4Xr-7T8tPqqtjYANeIlna31iPHBBQgG_YbkNANE9HXG__FywzVgV4lj0ZxjTgP8hA4bYRZIDFssOdPbPD5o8-NtMJVg8Ff-U86e_NuE-FwyQ8cNxXEDw3iIHEH2tZ8hSL547a8YbhxPp3t6Vm1KvbqmXa.jpeg"
+        title="Zabbix" /></p>
+<p>主要组件：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zabbix Server</td>
+<td>核心监控服务，负责数据处理和告警</td>
+</tr>
+<tr>
+<td>Zabbix Agent 2</td>
+<td>被监控主机上的数据采集程序</td>
+</tr>
+<tr>
+<td>Zabbix Proxy</td>
+<td>代理采集数据，适合跨地域和网络隔离</td>
+</tr>
+<tr>
+<td>Zabbix Frontend</td>
+<td>Web 管理界面</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>保存配置、历史数据和趋势数据</td>
+</tr>
+<tr>
+<td>Zabbix Sender</td>
+<td>主动向 Server 发送监控数据</td>
+</tr>
+<tr>
+<td>Zabbix Get</td>
+<td>手动查询 Agent 监控项</td>
+</tr>
+</tbody>
+</table>
+<h4 id="2数据采集流程">2、数据采集流程</h4>
+<pre tabindex="0"><code>                 ┌──────────────────────┐
+                 │    Zabbix Frontend   │
+                 │      Web UI          │
+                 └──────────┬───────────┘
+                            │
+                 ┌──────────▼───────────┐
+                 │     Zabbix Server    │
+                 │                      │
+                 │  Poller / Trapper    │
+                 │  Trigger / Alert    │
+                 │  Housekeeper         │
+                 └──────────┬───────────┘
+                            │
+                 ┌──────────▼───────────┐
+                 │      PostgreSQL      │
+                 └──────────────────────┘
+                            ▲
+                            │
+             ┌──────────────┼──────────────┐
+             │              │              │
+         Agent 2         Proxy          SNMP
+             │              │              │
+         Linux主机       远程主机       网络设备
+</code></pre><p>典型工作流程：</p>
+<p>1）Agent 采集主机指标。</p>
+<p>2）Server 或 Proxy 获取监控数据。</p>
+<p>3）Server 对数据进行处理。</p>
+<p>4）数据写入 PostgreSQL。</p>
+<p>5）Trigger 根据阈值判断是否产生问题。</p>
+<p>6）Action 执行告警通知。</p>
+<p>7）Frontend 展示监控数据。</p>
+<h3 id="二安装部署">二、安装部署</h3>
+<h4 id="1server-安装">1、server 安装</h4>
+<pre tabindex="0"><code>[root@zabbix-server ~]# setenforce 0
+setenforce: SELinux is disabled
+
+[root@zabbix-server ~]# sed -i &#39;s/^SELINUX=.*/SELINUX=disabled/&#39; /etc/selinux/config
+
+[root@zabbix-server ~]# systemctl stop firewalld
+[root@zabbix-server ~]# systemctl disable firewalld
+</code></pre><h4 id="2配置时间同步">2、配置时间同步</h4>
+<pre tabindex="0"><code>[root@zabbix-server ~]# yum -y install chrony
+[root@zabbix-server ~]# vim /etc/chrony.conf 
+  6 server 127.127.1.0 iburst
+ 26 allow 192.168.0.0/16
+ 29 local stratum 10
+ 
+[root@zabbix-server ~]# systemctl restart chronyd
+[root@zabbix-server ~]# systemctl enable chronyd
+</code></pre><h4 id="3配置固定ip与修改主机名">3、配置固定IP与修改主机名</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="o">[</span>root@zabbix-server ~<span class="o">]</span><span class="c1"># cat /etc/sysconfig/network-scripts/ifcfg-ens33 </span>
+</span></span><span class="line"><span class="cl"><span class="nv">TYPE</span><span class="o">=</span><span class="s2">&#34;Ethernet&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">BOOTPROTO</span><span class="o">=</span><span class="s2">&#34;none&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">NAME</span><span class="o">=</span><span class="s2">&#34;ens33&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">DEVICE</span><span class="o">=</span><span class="s2">&#34;ens33&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">ONBOOT</span><span class="o">=</span><span class="s2">&#34;yes&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">IPADDR</span><span class="o">=</span>192.168.122.18
+</span></span><span class="line"><span class="cl"><span class="nv">PRIFIX</span><span class="o">=</span><span class="m">24</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GATEWAY</span><span class="o">=</span>192.168.122.2
+</span></span><span class="line"><span class="cl"><span class="nv">DNS1</span><span class="o">=</span>114.114.114.114
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@zabbix-server ~<span class="o">]</span><span class="c1"># hostnamectl set-hostname zabbix-server.linux.com</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@zabbix-server ~<span class="o">]</span><span class="c1"># cat /etc/hosts</span>
+</span></span><span class="line"><span class="cl">127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+</span></span><span class="line"><span class="cl">::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
+</span></span><span class="line"><span class="cl">192.168.122.18 zabbix-server.linux.com  zabbix-server
+</span></span></code></pre></div><h4 id="4配置yum源">4、配置yum源</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># cat /etc/yum.repos.d/zabbix.repo</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>zabbix<span class="o">]</span>
+</span></span><span class="line"><span class="cl"><span class="nv">name</span><span class="o">=</span>zabbix
+</span></span><span class="line"><span class="cl"><span class="nv">baseurl</span><span class="o">=</span>https://mirrors.huaweicloud.com/zabbix/zabbix/8.0/stable/rocky/10/aarch64/
+</span></span><span class="line"><span class="cl"><span class="nv">enabled</span><span class="o">=</span><span class="m">1</span>
+</span></span><span class="line"><span class="cl"><span class="nv">gpgcheck</span><span class="o">=</span><span class="m">0</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 或者</span>
+</span></span><span class="line"><span class="cl">rpm -Uvh <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>https://repo.zabbix.com/zabbix/8.0/release/rocky/10/noarch/zabbix-release-latest.el10.noarch.rpm
+</span></span></code></pre></div><h4 id="5安装">5、安装</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">dnf install -y postgresql18-server postgresql18
+</span></span><span class="line"><span class="cl">postgresql-setup --initdb
+</span></span><span class="line"><span class="cl">systemctl <span class="nb">enable</span> --now postgresql
+</span></span><span class="line"><span class="cl">psql --version
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">dnf install -y   zabbix-server-pgsql   zabbix-web-pgsql   zabbix-nginx-conf   zabbix-sql-scripts   zabbix-agent2   nginx
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 允许本地连接规则允许密码认证</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@localhost ~<span class="o">]</span><span class="c1"># vim /var/lib/pgsql/data/pg_hba.conf</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># TYPE  DATABASE  USER     ADDRESS       METHOD</span>
+</span></span><span class="line"><span class="cl"><span class="nb">local</span>   all       all                    peer
+</span></span><span class="line"><span class="cl">host    all       all      127.0.0.1/32  scram-sha-256
+</span></span><span class="line"><span class="cl">host    all       all      ::1/128       scram-sha-256
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@localhost ~<span class="o">]</span><span class="c1"># systemctl restart postgresql</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 建立用户和数据库</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@localhost ~<span class="o">]</span><span class="c1"># sudo -u postgres psql</span>
+</span></span><span class="line"><span class="cl">psql <span class="o">(</span>18.7<span class="o">)</span>
+</span></span><span class="line"><span class="cl">Type <span class="s2">&#34;help&#34;</span> <span class="k">for</span> help.
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nv">postgres</span><span class="o">=</span><span class="c1"># CREATE USER zabbix WITH PASSWORD &#39;sugar&#39;;</span>
+</span></span><span class="line"><span class="cl">CREATE ROLE
+</span></span><span class="line"><span class="cl"><span class="nv">postgres</span><span class="o">=</span><span class="c1"># CREATE DATABASE zabbix</span>
+</span></span><span class="line"><span class="cl">    OWNER zabbix
+</span></span><span class="line"><span class="cl">    ENCODING <span class="s1">&#39;UTF8&#39;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">CREATE DATABASE
+</span></span><span class="line"><span class="cl"><span class="nv">postgres</span><span class="o">=</span><span class="c1"># \q</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 验证</span>
+</span></span><span class="line"><span class="cl">psql -h 127.0.0.1 -U zabbix -d zabbix -W
+</span></span></code></pre></div><h4 id="6导入-zabbix-数据库结构">6、导入 Zabbix 数据库结构</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">zcat /usr/share/zabbix/sql-scripts/postgresql/server.sql.gz <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  <span class="p">|</span> <span class="nv">PGPASSWORD</span><span class="o">=</span><span class="s1">&#39;请替换为强密码&#39;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    psql -h 127.0.0.1 -U zabbix -d zabbix
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">zcat /usr/share/zabbix/sql-scripts/postgresql/server.sql.gz <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  <span class="p">|</span> <span class="nv">PGPASSWORD</span><span class="o">=</span><span class="s1">&#39;sugar&#39;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    psql -h 127.0.0.1 -U zabbix -d zabbix
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查</span>
+</span></span><span class="line"><span class="cl">sudo -u postgres psql -d zabbix -c <span class="s1">&#39;\dt&#39;</span>
+</span></span></code></pre></div><h4 id="7启动服务">7、启动服务</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">systemctl <span class="nb">enable</span> --now postgresql
+</span></span><span class="line"><span class="cl">systemctl <span class="nb">enable</span> --now php-fpm
+</span></span><span class="line"><span class="cl">systemctl <span class="nb">enable</span> --now nginx
+</span></span><span class="line"><span class="cl">systemctl <span class="nb">enable</span> --now zabbix-server
+</span></span><span class="line"><span class="cl">systemctl <span class="nb">enable</span> --now zabbix-agent2
+</span></span></code></pre></div><h4 id="8zabbix-agent2">8、zabbix-agent2</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 初始化可以参考zabbix-server</span>
+</span></span><span class="line"><span class="cl">rpm -Uvh https://repo.zabbix.com/zabbix/8.0/release/rocky/10/noarch/zabbix-release-latest.el10.noarch.rpm
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">dnf clean all
+</span></span><span class="line"><span class="cl">dnf makecache
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">dnf install -y zabbix-agent2
+</span></span></code></pre></div><p>配置</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># vim /etc/zabbix/zabbix_agent2.conf</span>
+</span></span><span class="line"><span class="cl"><span class="c1">### 被动模式</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># 不使用被动检查</span>
+</span></span><span class="line"><span class="cl"><span class="nv">Server</span><span class="o">=</span>192.168.1.100
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">### 主动模式</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># Zabbix Server IP</span>
+</span></span><span class="line"><span class="cl"><span class="nv">ServerActive</span><span class="o">=</span>192.168.1.100:10051
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">### 主机名称</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># 每台虚拟机必须唯一</span>
+</span></span><span class="line"><span class="cl"><span class="nv">Hostname</span><span class="o">=</span>rocky10-vm01
+</span></span><span class="line"><span class="cl"><span class="nv">ListenPort</span><span class="o">=</span><span class="m">10050</span>
+</span></span><span class="line"><span class="cl"><span class="nv">ListenIP</span><span class="o">=</span>0.0.0.0
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">systemctl <span class="nb">enable</span> --now zabbix-agent2
+</span></span></code></pre></div><h4 id="9zabbix-server上添加主机">9、zabbix server上添加主机</h4>
+<p>配置&mdash;&gt;主机&mdash;&gt;创建主机</p>
+<p>如果想让新主机加入自创群组，请先创建群组</p>
+<h3 id="三监控项">三、监控项</h3>
+<p>配置&mdash;&gt;主机&mdash;&gt;选中相应主机&mdash;&gt;监控项&mdash;&gt;添加监控项</p>
+<h5 id="键值">键值</h5>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 1）其他</span>
+</span></span><span class="line"><span class="cl">agent.hostname
+</span></span><span class="line"><span class="cl">agent.ping 
+</span></span><span class="line"><span class="cl">agent.version 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 2）网卡数据</span>
+</span></span><span class="line"><span class="cl">net.if.in<span class="o">[</span><span class="k">if</span>,&lt;mode&gt;<span class="o">]</span>
+</span></span><span class="line"><span class="cl">  ⇒ net.if.in<span class="o">[</span>eth0,errors<span class="o">]</span>
+</span></span><span class="line"><span class="cl">  ⇒ net.if.in<span class="o">[</span>eth0<span class="o">]</span>
+</span></span><span class="line"><span class="cl">net.if.out<span class="o">[</span><span class="k">if</span>,&lt;mode&gt;<span class="o">]</span>
+</span></span><span class="line"><span class="cl">net.if.total<span class="o">[</span><span class="k">if</span>,&lt;mode&gt;<span class="o">]</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 3）检测服务状态</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># TCP服务 </span>
+</span></span><span class="line"><span class="cl">net.tcp.port<span class="o">[</span>&lt;ip&gt;,port<span class="o">]</span>
+</span></span><span class="line"><span class="cl">net.tcp.service<span class="o">[</span>service,&lt;ip&gt;,&lt;port&gt;<span class="o">]</span>
+</span></span><span class="line"><span class="cl">net.tcp.service.perf<span class="o">[</span>service,&lt;ip&gt;,&lt;port&gt;<span class="o">]</span>  检测TCP服务性能 
+</span></span><span class="line"><span class="cl"> 
+</span></span><span class="line"><span class="cl"><span class="c1"># UDP服务 </span>
+</span></span><span class="line"><span class="cl">net.udp.listen<span class="o">[</span>port<span class="o">]</span>
+</span></span><span class="line"><span class="cl">net.udp.service<span class="o">[</span>service,&lt;ip&gt;,&lt;port&gt;<span class="o">]</span>
+</span></span><span class="line"><span class="cl">net.udp.service.perf<span class="o">[</span>service,&lt;ip&gt;,&lt;port&gt;<span class="o">]</span>  检测UDP服务性能 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 4）获取磁盘空间</span>
+</span></span><span class="line"><span class="cl">vfs.fs.size<span class="o">[</span>fs,&lt;mode&gt;<span class="o">]</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 5）进程相关</span>
+</span></span><span class="line"><span class="cl">kernel.maxproc           //获取系统支持的最大进程数
+</span></span><span class="line"><span class="cl">proc.num<span class="o">[</span>&lt;name&gt;,&lt;user&gt;,&lt;state&gt;,&lt;cmdline&gt;<span class="o">]</span>        //获取进程数 
+</span></span><span class="line"><span class="cl">proc.num<span class="o">[</span>,root<span class="o">]</span>      
+</span></span><span class="line"><span class="cl">proc.num<span class="o">[</span>zabbix_server<span class="o">]</span>            
+</span></span><span class="line"><span class="cl">proc.cpu.util<span class="o">[</span>&lt;name&gt;,&lt;user&gt;,&lt;type&gt;,&lt;cmdline&gt;,&lt;mode&gt;,&lt;zone&gt;<span class="o">]</span>    //指定进程的CPU使用率 
+</span></span><span class="line"><span class="cl">proc.cpu.util<span class="o">[</span>mysqld<span class="o">]</span>
+</span></span><span class="line"><span class="cl">proc.mem<span class="o">[</span>&lt;name&gt;,&lt;user&gt;,&lt;mode&gt;,&lt;cmdline&gt;,&lt;memtype&gt;<span class="o">]</span>       //获取指定进程占用的内存
+</span></span><span class="line"><span class="cl">proc.mem<span class="o">[</span>mysqld<span class="o">]</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检测文件内容是否有变化</span>
+</span></span><span class="line"><span class="cl">vfs.file.cksum<span class="o">[</span>file<span class="o">]</span>
+</span></span><span class="line"><span class="cl">vfs.file.cksum<span class="o">[</span>/etc/passwd<span class="o">]</span>
+</span></span></code></pre></div><h5 id="自定义键值">自定义键值</h5>
+<p>zabbix获取数据的方法</p>
+<ul>
+<li>链接模板</li>
+<li>利用zabbix自带键值</li>
+<li>自定义键值获取数据</li>
+</ul>
+<p>当要获取的监控数据中监控项的键值没有定义时，则需要自己去定义键值，使用自定义的键值创建监控项，进而创建图形。</p>
+<p>自定义键值主要使用的关键字为grep和awk。</p>
+<p>awk示例：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">           awk <span class="s1">&#39;{print $2}&#39;</span>   表示以空白为分隔符，取第二块字符串
+</span></span><span class="line"><span class="cl">           awk  -F-5  <span class="s1">&#39;{print $2}&#39;</span>  表示以5为分隔符，取第二块字符串
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@node01 ~<span class="o">]</span><span class="c1"># ifconfig eth0 | grep &#34;netmask&#34; | awk &#39;{print $2}&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@node01 ~<span class="o">]</span><span class="c1"># df -hT | grep &#34;/$&#34; | awk &#39;{print $5}&#39;</span>
+</span></span><span class="line"><span class="cl">    -F 指定分割符 
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@node01 ~<span class="o">]</span><span class="c1"># head -n 1 /etc/passwd | awk -F: &#39;{print $6}&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@node01 ~<span class="o">]</span><span class="c1"># cat /tmp/test.txt  | awk &#39;{print &#34;test&gt;&gt;&gt; &#34;, $2}&#39;</span>
+</span></span><span class="line"><span class="cl">test&gt;&gt;&gt;  is
+</span></span><span class="line"><span class="cl">test&gt;&gt;&gt;  bb
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@node01 ~<span class="o">]</span><span class="c1"># rpm -qa | grep php | awk -F-5 &#39;{print &#34;rpm -e --nodeps&#34;, $1}&#39; | bash</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@node01 ~<span class="o">]</span><span class="c1"># df -hT | grep &#34;^/dev&#34; | awk &#39;{print &#34;磁盘名称:&#34;, $1, &#34;剩余容量:&#34;, $5}&#39;</span>
+</span></span></code></pre></div><p><code>zabbix_agent.conf</code>文件键值设置</p>
+<p>1）基于被监控端操作</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># vim /etc/zabbix/zabbix_agent.conf</span>
+</span></span><span class="line"><span class="cl"><span class="nv">UnsafeUserParameters</span><span class="o">=</span><span class="m">1</span>      //允许自定义的键值名称出现特殊字符 
+</span></span><span class="line"><span class="cl"><span class="nv">UserParameter</span><span class="o">=</span>&lt;key&gt;,&lt;shell command&gt;        //自定义键值 
+</span></span></code></pre></div><p><strong><!-- raw HTML omitted -->特别注意:<!-- raw HTML omitted --></strong>
+自定义的键值都是以zabbix用户去执行命令的，有些命令可能需要更多的权限的用户才能执行，在定义键值时，一定要确保zabbix用户已经获取了执行该命令的权限，确保zabbix用户有权限执行获取数据的命令。</p>
+<p><code>示例</code></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 1）监控物理内存剩余量</span>
+</span></span><span class="line"><span class="cl">使用df -Th可以查看所有物理内存的剩余大小。使用grep和awk对文本进行选择数据。
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@node01 ~<span class="o">]</span><span class="c1"># vim /etc/zabbix/zabbix_agentd.conf </span>
+</span></span><span class="line"><span class="cl">    <span class="nv">UnsafeUserParameters</span><span class="o">=</span><span class="m">1</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">UserParameter</span><span class="o">=</span>memory.free,free -m <span class="p">|</span> grep <span class="s2">&#34;Mem&#34;</span> <span class="p">|</span> awk <span class="s1">&#39;{print $4}&#39;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 每次修改完配置文件后要重启服务，否则服务不会生效</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@node01 ~<span class="o">]</span><span class="c1"># systemctl restart zabbix-agent</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 2）在zabbix server上测试获取数据</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># 在zabbix server 上测试，需要安装zabbix-get软件包</span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@zabbix-server ~<span class="o">]</span><span class="c1"># yum install -y zabbix-get </span>
+</span></span><span class="line"><span class="cl"><span class="o">[</span>root@zabbix-server ~<span class="o">]</span><span class="c1"># zabbix_get -s 192.168.122.51 -k memory.free</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 3) 监控httpd进程数</span>
+</span></span><span class="line"><span class="cl"><span class="c1">#wc 表示word count，计算单词的数量 </span>
+</span></span><span class="line"><span class="cl"><span class="nv">UserParameter</span><span class="o">=</span>httpd.number,ps -elf <span class="p">|</span> grep <span class="s2">&#34;http&#34;</span> <span class="p">|</span> grep -v <span class="s2">&#34;grep&#34;</span> <span class="p">|</span> wc -l
+</span></span></code></pre></div><h4 id="web监测">web监测</h4>
+<h3 id="四触发器">四、触发器</h3>
+<p>监控项仅负责收集数据,而通常收集数据的目的还包括在某指标对应的数据超出合理范围时给相关人员发送告警信息,&ldquo;触发器&quot;正是用于为监控项所收集的数据定义的阈值，每一个触发器仅能关联至一个监控项,但可以为一个监控项同时使用多个触发器.事实上,为一个监控项定义多个具有不同阈值的触发器,可以实现不同级别的报警功能，一个触发器由一个表达式构成,它定义了监控项所采取的数据的一个阈值，一但某次采集的数据超出了此触发器定义的阈值,触发器状态将会装换为&quot;problem&rdquo;;而当采取的数据再次回归至合理范围内时,其状态将重新返回&quot;ok&quot;</p>
+<p><strong>触发器表达式</strong></p>
+<p>触发器表达式高度灵活,可以创建出非常复杂的测试条件</p>
+<p>基本的触发器表达式如下所示</p>
+<pre tabindex="0"><code>{&lt;server&gt;:&lt;key&gt;&lt;function&gt;{&lt;parameter&gt;}}&lt;operator&gt;&lt;constant&gt;
+</code></pre><ul>
+<li>server：主机名</li>
+<li>key：主机上关系的相应监控项的key</li>
+<li>function：评估采集到的数据是否在合理范围内时所使用的函数,其评估过程可以根据采集的数据,当前时间及其他因素进行
+目前触发器所支持的函数有:avg count change date dayofweek delta diff iregexp last max min nodata now sum等</li>
+<li>parameter：函数参数 大多数数值函数可以接受秒数为其参数,而如果在数值参数之前使用&quot;#&ldquo;作为前缀,则表示为最近几次的取值,如sum(300)表示300秒内所有的取值之和,而sum(#10)则表示最近10次取值之和
+此外avg count last min max还支持使用第二个参数用于完成时间限定:例如 max(1h,7d)将返回一周之前1小时内的最大值</li>
+</ul>
+<p>操作符：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">/
+</span></span><span class="line"><span class="cl">*
+</span></span><span class="line"><span class="cl">-
+</span></span><span class="line"><span class="cl">+
+</span></span><span class="line"><span class="cl">&lt;
+</span></span><span class="line"><span class="cl">&gt;
+</span></span><span class="line"><span class="cl"><span class="c1"># 不等于</span>
+</span></span><span class="line"><span class="cl"><span class="o">=</span>
+</span></span><span class="line"><span class="cl"><span class="p">&amp;</span> 逻辑与
+</span></span><span class="line"><span class="cl"><span class="p">|</span> 逻辑或
+</span></span></code></pre></div><p>例如</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="o">{</span>server.agent.com:system.cpu.load<span class="o">[</span>all,avg1<span class="o">]</span>.last<span class="o">(</span>0<span class="o">)}</span>&gt;3
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 表示主机server.agent.com上所有cpu的过去一分钟内的平均负载的最后一次取值大于3时将触发状态转换</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 对last函数来说,last(0)相当于last(#1)</span>
+</span></span></code></pre></div><h3 id="五动作">五、动作</h3>
+<p>触发器触发执行动作</p>
+<p>​		在配置好的监控和触发器之后,一旦正常工作中的某触发器状态发生改变,一般意味着有异常情况发生,此时通常需要采取一定的动作(action),如告警或者执行远程命令等。</p>
+<p>​		并非所有的触发器状态发生改变的场景都需要对其进行干预,如装变为ok状态时,相应的,如果触发器的状态装变为problem,就需要告知所有关心其相关监控指标的人员了，通知(notifcation)是zabbix中最常用的动作之一.</p>
+<p>实现zabbix的通知功能,一般需要两个步骤:</p>
+<p>1）定义所需的<code>媒介</code>:通常指发送信息的途径,如邮件，Jabber和SMS等</p>
+<p>2）配置一个<code>动作</code>: 发送信息至某<code>媒介</code>;</p>
+<p>动作由<code>条件</code>和<code>操作</code>组成,他的逻辑为当<code>条件</code>满足时,就执行响应的<code>操作</code>，发送通知和执行远程命令是两个最基本的动作</p>
+<p>​		zabbix的事件是基于时间戳进行标记的,它们是采取动作如发送邮件通知的基础,其主要有三种途径：</p>
+<ul>
+<li>
+<p>触发器事件:触发器状态每次发生改变,都会生成相应事件,且通常包含详细信息,如发生的时间及新的状态等。</p>
+</li>
+<li>
+<p>发现(discovery)事件:zabbix会周期性的扫描&quot;网络发现规则&quot;中指定的IP范围,一旦发现主机或服务,就会生成一个或几个发现事件；发现事件有8类:service up , service down , host up, host down, service discovered , service lost,host discovered和host lost。</p>
+</li>
+<li>
+<p>主动agent自动发现事件(也称作&quot;自动注册事件&rdquo;):当一个此前状态未知的主机agent发起检测请求时会生成此类事件。</p>
+</li>
+</ul>
+<p>因此,zabbix的通知机制也称作基于事件的通知机制,也只有理解了事件本身,才能定制出符合需求的通知系统</p>
+<p>在zabbix中,媒介指发送通知消息的通道,其通常有以下几种类型</p>
+<ul>
+<li>
+<p>E-mail：电子邮件,即通知邮件的方式发送通知信息</p>
+</li>
+<li>
+<p>SMS：手机短信,即通过连接至zabbix服务的GSM Modem发送通知</p>
+</li>
+<li>
+<p>Jabber：Jabber消息:Jabber是一个开放的,基于XML的协议,能够实现基于Internet或LAN的即时通讯服务</p>
+</li>
+<li>
+<p>自定义的通知脚本:以上方式不能满足需求时:zabbix可以调用位于其配置文件&quot;AlterScriptsPath&quot;变量所定义脚本查找目录中的脚本来完成通知功能</p>
+</li>
+</ul>
+</div><div class="post-footer" id="post-footer">
+    <div class="post-info">
+        <div class="post-info-line">
+            <div class="post-info-mod">
+                <span>Updated on 2026-12-07</span>
+            </div></div>
+        <div class="post-info-line">
+            <div class="post-info-md"></div>
+            <div class="post-info-share">
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-info-more">
+        <section class="post-tags"><i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/zabbix/">zabbix</a></section>
+        <section>
+            <span><a href="javascript:void(0);" onclick="window.history.back();">Back</a></span>&nbsp;|&nbsp;<span><a href="/">Home</a></span>
+        </section>
+    </div>
+
+    <div class="post-nav"><a href="/posts/2026-12-07-oa/" class="prev" rel="prev" title="openartifact"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>openartifact</a>
+            <a href="/posts/2026-12-19-vault-agent/" class="next" rel="next" title="vault-agent">vault-agent<i class="fas fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
+</div>
+</article></div>
+            </main><footer class="footer">
+        <div class="footer-container"><div class="footer-line">
+                </div><div class="footer-line" itemscope itemtype="http://schema.org/CreativeWork"><span class="author" itemprop="copyrightHolder">&nbsp;<a href="/" target="_blank">serialt</a></span></div>
+        </div>
+    </footer></div>
+
+        <div id="fixed-buttons"><a href="#" id="back-to-top" class="fixed-button" title="Back to Top">
+                <i class="fas fa-arrow-up fa-fw" aria-hidden="true"></i>
+            </a><a href="#" id="view-comments" class="fixed-button" title="View Comments">
+                <i class="fas fa-comment fa-fw" aria-hidden="true"></i>
+            </a>
+        </div><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/autocomplete.js@0.38.1/dist/autocomplete.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lazysizes@5.3.2/lazysizes.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script><script type="text/javascript">window.config={"code":{"copyTitle":"Copy to clipboard","maxShownLines":80},"comment":{},"search":{"highlightTag":"em","lunrIndexURL":"/index.json","maxResultLength":10,"noResultsFound":"No results found","snippetLength":50,"type":"lunr"}};</script><script type="text/javascript" src="/js/theme.min.js"></script></body>
+</html>

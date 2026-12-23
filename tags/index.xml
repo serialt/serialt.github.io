@@ -4,7 +4,47 @@
         <link>https://serialt.github.io/tags/</link>
         <description>Tags - Tag - Blog</description>
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
-            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/" rel="self" type="application/rss+xml" /><item>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sat, 19 Dec 2026 12:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/" rel="self" type="application/rss+xml" /><item>
+    <title>tempo</title>
+    <link>https://serialt.github.io/tags/tempo/</link>
+    <pubDate>Sat, 19 Dec 2026 12:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/tempo/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>vault-agent</title>
+    <link>https://serialt.github.io/tags/vault-agent/</link>
+    <pubDate>Sat, 19 Dec 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/vault-agent/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>zabbix</title>
+    <link>https://serialt.github.io/tags/zabbix/</link>
+    <pubDate>Mon, 07 Dec 2026 13:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/zabbix/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>openartifact</title>
+    <link>https://serialt.github.io/tags/openartifact/</link>
+    <pubDate>Mon, 07 Dec 2026 12:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/openartifact/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
+    <title>kkrepo</title>
+    <link>https://serialt.github.io/tags/kkrepo/</link>
+    <pubDate>Mon, 07 Dec 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/tags/kkrepo/</guid>
+    <description><![CDATA[]]></description>
+</item>
+<item>
     <title>k8s-extend</title>
     <link>https://serialt.github.io/tags/k8s-extend/</link>
     <pubDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</pubDate>
@@ -42,46 +82,6 @@
     <pubDate>Sat, 28 Nov 2026 18:45:27 &#43;0800</pubDate>
     <author>serialt</author>
     <guid>https://serialt.github.io/tags/k8s-networkpolicy/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>Cilium</title>
-    <link>https://serialt.github.io/tags/cilium/</link>
-    <pubDate>Sat, 28 Nov 2026 17:45:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/cilium/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>redis</title>
-    <link>https://serialt.github.io/tags/redis/</link>
-    <pubDate>Wed, 25 Nov 2026 19:45:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/redis/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>db</title>
-    <link>https://serialt.github.io/tags/db/</link>
-    <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/db/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>pg</title>
-    <link>https://serialt.github.io/tags/pg/</link>
-    <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/pg/</guid>
-    <description><![CDATA[]]></description>
-</item>
-<item>
-    <title>postgresql</title>
-    <link>https://serialt.github.io/tags/postgresql/</link>
-    <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/tags/postgresql/</guid>
     <description><![CDATA[]]></description>
 </item>
 </channel>

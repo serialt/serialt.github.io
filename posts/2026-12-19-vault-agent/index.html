@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noodp" />
+        <title>vault-agent - Blog</title><meta name="Description" content="This is my cool site"><meta property="og:title" content="vault-agent" />
+<meta property="og:description" content="Vault Agent Injector Vault Agent Injector 是 HashiCorp 官方提供的 Kubernetes 集成组件，本质上是一个 Mutation Webhook Controller。它通过拦截 Pod 的创建事件，自动向 Pod 中注入 Vault Agent 容器，将 Vault 中的密钥渲染" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://serialt.github.io/posts/2026-12-19-vault-agent/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-12-19T11:45:27+08:00" />
+<meta property="article:modified_time" content="2026-12-19T11:45:27+08:00" /><meta property="og:site_name" content="Log" />
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="vault-agent"/>
+<meta name="twitter:description" content="Vault Agent Injector Vault Agent Injector 是 HashiCorp 官方提供的 Kubernetes 集成组件，本质上是一个 Mutation Webhook Controller。它通过拦截 Pod 的创建事件，自动向 Pod 中注入 Vault Agent 容器，将 Vault 中的密钥渲染"/>
+<meta name="application-name" content="My cool site">
+<meta name="apple-mobile-web-app-title" content="My cool site"><meta name="theme-color" content="#ffffff"><meta name="msapplication-TileColor" content="#da532c"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5"><link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://serialt.github.io/posts/2026-12-19-vault-agent/" /><link rel="prev" href="https://serialt.github.io/posts/2026-12-12-zabbix/" /><link rel="next" href="https://serialt.github.io/posts/2026-12-20-tempo/" /><link rel="stylesheet" href="/css/style.min.css"><link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"></noscript><link rel="preload" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></noscript><script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "BlogPosting",
+        "headline": "vault-agent",
+        "inLanguage": "zh-CN",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https:\/\/serialt.github.io\/posts\/2026-12-19-vault-agent\/"
+        },"genre": "posts","keywords": "vault-agent","wordcount":  2882 ,
+        "url": "https:\/\/serialt.github.io\/posts\/2026-12-19-vault-agent\/","datePublished": "2026-12-19T11:45:27+08:00","dateModified": "2026-12-19T11:45:27+08:00","publisher": {
+            "@type": "Organization",
+            "name": ""},"author": {
+                "@type": "Person",
+                "name": "serialt"
+            },"description": ""
+    }
+    </script></head>
+    <body data-header-desktop="fixed" data-header-mobile="auto"><script type="text/javascript">(window.localStorage && localStorage.getItem('theme') ? localStorage.getItem('theme') === 'dark' : ('auto' === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : 'auto' === 'dark')) && document.body.setAttribute('theme', 'dark');</script>
+
+        <div id="mask"></div><div class="wrapper"><header class="desktop" id="header-desktop">
+    <div class="header-wrapper">
+        <div class="header-title">
+            <a href="/" title="Blog">记录</a>
+        </div>
+        <div class="menu">
+            <div class="menu-inner"><a class="menu-item" href="/posts/"> 文章 </a><a class="menu-item" href="/tags/"> 标签 </a><a class="menu-item" href="/categories/"> 分类 </a><span class="menu-item delimiter"></span><span class="menu-item search" id="search-desktop">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-desktop">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-desktop" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-desktop" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-desktop">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </span><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                    <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+                </a></div>
+        </div>
+    </div>
+</header><header class="mobile" id="header-mobile">
+    <div class="header-container">
+        <div class="header-wrapper">
+            <div class="header-title">
+                <a href="/" title="Blog">记录</a>
+            </div>
+            <div class="menu-toggle" id="menu-toggle-mobile">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="menu" id="menu-mobile"><div class="search-wrapper">
+                    <div class="search mobile" id="search-mobile">
+                        <input type="text" placeholder="Search titles or contents..." id="search-input-mobile">
+                        <a href="javascript:void(0);" class="search-button search-toggle" id="search-toggle-mobile" title="Search">
+                            <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="search-button search-clear" id="search-clear-mobile" title="Clear">
+                            <i class="fas fa-times-circle fa-fw" aria-hidden="true"></i>
+                        </a>
+                        <span class="search-button search-loading" id="search-loading-mobile">
+                            <i class="fas fa-spinner fa-fw fa-spin" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <a href="javascript:void(0);" class="search-cancel" id="search-cancel-mobile">
+                        Cancel
+                    </a>
+                </div><a class="menu-item" href="/posts/" title="">文章</a><a class="menu-item" href="/tags/" title="">标签</a><a class="menu-item" href="/categories/" title="">分类</a><a href="javascript:void(0);" class="menu-item theme-switch" title="Switch Theme">
+                <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
+            </a></div>
+    </div>
+</header><div class="search-dropdown desktop">
+        <div id="search-dropdown-desktop"></div>
+    </div>
+    <div class="search-dropdown mobile">
+        <div id="search-dropdown-mobile"></div>
+    </div><main class="main">
+                <div class="container"><div class="toc" id="toc-auto">
+            <h2 class="toc-title">Contents</h2>
+            <div class="toc-content" id="toc-content-auto"></div>
+        </div><article class="page single"><h1 class="single-title animate__animated animate__flipInX">vault-agent</h1><div class="post-meta">
+            <div class="post-meta-line"><span class="post-author"><a href="/" title="Author" rel="author" class="author"><i class="fas fa-user-circle fa-fw" aria-hidden="true"></i>serialt</a></span>&nbsp;<span class="post-category">included in <a href="/categories/vault-agent/"><i class="far fa-folder fa-fw" aria-hidden="true"></i>vault-agent</a></span></div>
+            <div class="post-meta-line"><i class="far fa-calendar-alt fa-fw" aria-hidden="true"></i>&nbsp;<time datetime="2026-12-19">2026-12-19</time>&nbsp;<i class="fas fa-pencil-alt fa-fw" aria-hidden="true"></i>&nbsp;2882 words&nbsp;
+                <i class="far fa-clock fa-fw" aria-hidden="true"></i>&nbsp;6 minutes&nbsp;</div>
+        </div><div class="details toc" id="toc-static"  data-kept="">
+                <div class="details-summary toc-title">
+                    <span>Contents</span>
+                    <span><i class="details-icon fas fa-angle-right" aria-hidden="true"></i></span>
+                </div>
+                <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ul>
+    <li><a href="#vault-agent-injector">Vault Agent Injector</a>
+      <ul>
+        <li><a href="#一介绍">一、介绍</a></li>
+        <li><a href="#二前置条件">二、前置条件</a></li>
+        <li><a href="#四应用">四、应用</a></li>
+        <li><a href="#五go应用代码">五、go应用代码</a></li>
+        <li><a href="#六注意事项">六、注意事项</a></li>
+        <li><a href="#七常见问题排查">七、常见问题排查</a></li>
+        <li><a href="#八自定义挂载路径">八、自定义挂载路径</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav></div>
+            </div><div class="content" id="content"><h2 id="vault-agent-injector">Vault Agent Injector</h2>
+<p>Vault Agent Injector 是 HashiCorp 官方提供的 Kubernetes 集成组件，本质上是一个 <strong>Mutation Webhook Controller</strong>。它通过拦截 Pod 的创建事件，自动向 Pod 中注入 Vault Agent 容器，将 Vault 中的密钥渲染到共享内存卷，使业务容器无需感知 Vault 即可直接读取密钥文件。</p>
+<p>Vault 严格来说<strong>不是配置中心</strong>，而是<strong>密钥管理平台</strong>。它和 Apollo、Nacos 解决的是不同层面的问题：前者管“密码、证书、API Key 怎么安全地给出去”，后者管“应用参数怎么集中管理、动态下发”</p>
+<p>多个对比资料都把 Vault 归入“密钥与敏感数据安全管理”类别，而非通用配置中心。它的设计哲学是<strong>安全优先</strong>，核心能力围绕敏感数据的加密存储、访问控制、动态凭证和审计展开。</p>
+<p><strong>Vault 真正擅长的事</strong></p>
+<p>Vault 的价值不在“存”，而在“管”：</p>
+<ul>
+<li><strong>动态密钥</strong>：数据库密码不是写死的，而是应用请求时 Vault 临时生成一个账号，给 1 小时有效期，到期自动回收。应用甚至不知道真实的 root 密码是什么。</li>
+<li><strong>租约与轮换</strong>：凭证自带 TTL，过期自动失效，减少长期密钥泄露的风险。</li>
+<li><strong>完整审计</strong>：谁在什么时候读了哪个密钥，全程记录。</li>
+<li><strong>强访问控制</strong>：基于路径的策略（Policy），精细到每个密钥的读写权限。</li>
+</ul>
+<p><strong>与专用配置中心的差异</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">能力</th>
+<th style="text-align:left">Vault Agent Injector</th>
+<th style="text-align:left">典型配置中心（如 Spring Cloud Config）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">敏感配置存储</td>
+<td style="text-align:left">强项，加密、审计、租约</td>
+<td style="text-align:left">通常明文或弱加密</td>
+</tr>
+<tr>
+<td style="text-align:left">非敏感配置管理</td>
+<td style="text-align:left">可做，但不擅长</td>
+<td style="text-align:left">强项，支持 Git 后端、版本管理</td>
+</tr>
+<tr>
+<td style="text-align:left">动态密钥（数据库凭证等）</td>
+<td style="text-align:left">原生支持，自动轮换</td>
+<td style="text-align:left">不支持</td>
+</tr>
+<tr>
+<td style="text-align:left">配置变更推送</td>
+<td style="text-align:left">轮询（refresh-interval）</td>
+<td style="text-align:left">通常支持推送（Bus/Webhook）</td>
+</tr>
+<tr>
+<td style="text-align:left">应用侵入性</td>
+<td style="text-align:left">零代码侵入，读文件即可</td>
+<td style="text-align:left">需要 SDK 或客户端依赖</td>
+</tr>
+</tbody>
+</table>
+<p>Vault Agent Injector 适合<strong>以敏感配置为主、需要自动轮换</strong>的场景，尤其是数据库动态凭证、API 密钥、TLS 证书等。如果配置以非敏感的业务参数为主，且需要频繁变更和版本追溯，专用配置中心更合适。两者也可以组合使用：非敏感配置走 ConfigMap 或配置中心，敏感部分由 Vault Agent Injector 注入到文件中，应用通过 <code>spring.config.import</code> 等方式合并加载。</p>
+<h3 id="一介绍">一、介绍</h3>
+<p>Injector 监听 Kubernetes 的 Pod <code>CREATE</code> 和 <code>UPDATE</code> 事件。当它发现 Pod 带有注解 <code>vault.hashicorp.com/agent-inject: true</code> 时，会根据其他注解修改 Pod 规格。修改主要包括：</p>
+<ul>
+<li><strong>挂载共享内存卷</strong>：所有容器都会挂载一个位于 <code>/vault/secrets</code> 的共享内存卷，用于接收 Vault Agent 渲染的密钥。</li>
+<li><strong>注入 Agent 容器</strong>：可注入 <strong>Init 容器</strong>（在主容器启动前预先填充密钥）和 <strong>Sidecar 容器</strong>（随 Pod 持续运行，持续认证并刷新密钥）。两者均可通过注解禁用。</li>
+<li><strong>可选挂载</strong>：支持挂载包含 TLS 证书的 Secret 卷，或包含 Vault Agent 配置文件的 ConfigMap 卷，用于高级定制。</li>
+</ul>
+<h4 id="认证方式">认证方式</h4>
+<p>主要依赖 Pod 绑定的 <strong>Kubernetes Service Account</strong> 进行认证。该 Service Account 需要在 Vault 中绑定相应的角色和策略，才能获取目标密钥的访问权限。官方不建议将 Vault 角色绑定到 Pod 的默认 Service Account 上。</p>
+<h4 id="整体架构">整体架构</h4>
+<pre tabindex="0"><code>┌─────────────┐     ┌──────────────────┐     ┌─────────────┐
+│  Vault      │◄────│ Vault Agent      │────►│  Go 应用     │
+│  (k3s内/外) │     │ Injector (webhook)│     │ (读 /vault/ │
+└─────────────┘     └──────────────────┘     │  secrets/)  │
+                           │                  └─────────────┘
+                    ┌──────┴──────┐
+                    │ Init 容器    │  首次认证 + 拉取密钥
+                    │ Sidecar 容器 │  持续续期 + 刷新文件
+                    └─────────────┘
+</code></pre><p>Injector 是一个 mutating webhook，拦截 Pod 创建请求，自动注入 Vault Agent 容器。</p>
+<h3 id="二前置条件">二、前置条件</h3>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k3s 集群</td>
+<td>已运行，<code>kubectl</code> 可正常操作</td>
+</tr>
+<tr>
+<td>Vault 服务</td>
+<td>可在 k3s 内（Helm 部署）或外部独立部署</td>
+</tr>
+<tr>
+<td>Kubernetes Auth</td>
+<td>Vault 中已启用 <code>kubernetes</code> 认证方法</td>
+</tr>
+<tr>
+<td>ServiceAccount</td>
+<td>Go 应用 Pod 使用的 SA 已绑定 Vault 角色</td>
+</tr>
+</tbody>
+</table>
+<p><strong>连通性要求</strong>：Kubernetes API 能访问 Injector 的 443 端口；Injector 能访问 Kubernetes API；Pod 能访问 Vault。</p>
+<h4 id="1vault-服务端配置">1、vault 服务端配置</h4>
+<p>启用 Kubernetes 认证</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 在 Vault 中启用 kubernetes 认证（若尚未启用）</span>
+</span></span><span class="line"><span class="cl">vault auth <span class="nb">enable</span> kubernetes
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 配置 kubernetes 认证，指向 k3s API</span>
+</span></span><span class="line"><span class="cl">vault write auth/kubernetes/config <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">kubernetes_host</span><span class="o">=</span><span class="s2">&#34;https://&lt;k3s-api-server&gt;:6443&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">kubernetes_ca_cert</span><span class="o">=</span>@/var/run/secrets/kubernetes.io/serviceaccount/ca.crt <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">token_reviewer_jwt</span><span class="o">=</span><span class="s2">&#34;</span><span class="k">$(</span>cat /var/run/secrets/kubernetes.io/serviceaccount/token<span class="k">)</span><span class="s2">&#34;</span>
+</span></span></code></pre></div><p>若 Vault 运行在 k3s 集群内，<code>kubernetes_host</code> 可使用 <code>https://kubernetes.default.svc</code>。</p>
+<h4 id="2创建策略和角色">2、创建策略和角色</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 策略：允许读取 Go 应用所需的 KV v2 密钥，v2带版本管理</span>
+</span></span><span class="line"><span class="cl">vault policy write  app-policy - <span class="s">&lt;&lt;EOF
+</span></span></span><span class="line"><span class="cl"><span class="s">path &#34;secret/data/bot/*&#34; {
+</span></span></span><span class="line"><span class="cl"><span class="s">  capabilities = [&#34;read&#34;]
+</span></span></span><span class="line"><span class="cl"><span class="s">}
+</span></span></span><span class="line"><span class="cl"><span class="s">EOF</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 绑定 ServiceAccount 到 Vault 角色</span>
+</span></span><span class="line"><span class="cl">vault write auth/kubernetes/role/app <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">bound_service_account_names</span><span class="o">=</span><span class="s2">&#34;app&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">bound_service_account_namespaces</span><span class="o">=</span><span class="s2">&#34;app&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">policies</span><span class="o">=</span><span class="s2">&#34;app-policy&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">ttl</span><span class="o">=</span>1h
+</span></span></code></pre></div><h4 id="3写入测试密钥">3、写入测试密钥</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">vault kv put secret/data/bot <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">db_host</span><span class="o">=</span><span class="s2">&#34;10.0.1.50&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">db_user</span><span class="o">=</span><span class="s2">&#34;app_reader&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    <span class="nv">db_password</span><span class="o">=</span><span class="s2">&#34;s3cr3t-p@ss&#34;</span>
+</span></span></code></pre></div><h4 id="三vault-agent">三、vault agent</h4>
+<p>启用vault agent，安装的时候需要设置injector为true</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm repo add hashicorp https://helm.releases.hashicorp.com
+</span></span><span class="line"><span class="cl">helm repo update
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">helm install vault hashicorp/vault <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    --namespace vault <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    --create-namespace <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    --set injector.enabled<span class="o">=</span><span class="nb">true</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    --set injector.replicas<span class="o">=</span><span class="m">1</span>
+</span></span></code></pre></div><p>外部vault</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">helm install vault-injector hashicorp/vault <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    --namespace vault <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    --create-namespace <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    --set injector.enabled<span class="o">=</span><span class="nb">true</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>    --set server.enabled<span class="o">=</span><span class="nb">false</span>
+</span></span></code></pre></div><p>验证</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">kubectl get pods -n vault
+</span></span><span class="line"><span class="cl"><span class="c1"># 应看到 vault-agent-injector-xxxx 处于 Running 状态</span>
+</span></span></code></pre></div><h3 id="四应用">四、应用</h3>
+<h4 id="1deploy-配置">1、deploy 配置</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">ServiceAccount</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">app</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">app</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">Pod</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">vault-agent-test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">app</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">annotations</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">vault.hashicorp.com/agent-inject</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;true&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">vault.hashicorp.com/role</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;app&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">vault.hashicorp.com/secret-volume-path-config.yaml</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/opt/config&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">vault.hashicorp.com/agent-inject-secret-config.yaml</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;secret/data/bot&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">vault.hashicorp.com/agent-inject-refresh-interval-config</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;300s&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c"># vault.hashicorp.com/agent-inject-command-config: &#34;nginx -s reload&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">vault.hashicorp.com/agent-inject-template-config.yaml</span><span class="p">:</span><span class="w"> </span><span class="p">|</span><span class="sd">
+</span></span></span><span class="line"><span class="cl"><span class="sd">      {{- with secret &#34;secret/data/bot&#34; -}}
+</span></span></span><span class="line"><span class="cl"><span class="sd">      {{ .Data.data | toYAML }}
+</span></span></span><span class="line"><span class="cl"><span class="sd">      {{- end }}</span><span class="w">      
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c"># vault.hashicorp.com/agent-inject-template-config.yaml: |</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c">#   {{- with secret &#34;secret/data/bot&#34; -}}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c">#   host: {{ .Data.data.host }}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c">#   port: {{ .Data.data.port }}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c">#   database: {{ .Data.data.database }}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c">#   username: {{ .Data.data.username }}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c">#   password: {{ .Data.data.password }}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c">#   sslmode: {{ .Data.data.sslmode }}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c">#   {{- end }}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nt">spec</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">serviceAccountName</span><span class="p">:</span><span class="w"> </span><span class="l">app</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">restartPolicy</span><span class="p">:</span><span class="w"> </span><span class="l">Never</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">containers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">alpine</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">alpine:3.24</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">command</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="l">/bin/sh</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- -<span class="l">c</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">args</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="p">|</span><span class="sd">
+</span></span></span><span class="line"><span class="cl"><span class="sd">          echo &#34;Secret file:&#34;
+</span></span></span><span class="line"><span class="cl"><span class="sd">          cat /opt/config/config.yaml
+</span></span></span><span class="line"><span class="cl"><span class="sd">          sleep 3600</span><span class="w">          
+</span></span></span></code></pre></div><p>注释说明</p>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent-inject: &quot;true&quot;</code></td>
+<td>启用注入</td>
+</tr>
+<tr>
+<td><code>role: &quot;app&quot;</code></td>
+<td>指定 Vault Kubernetes 认证角色</td>
+</tr>
+<tr>
+<td><code>agent-inject-secret-&lt;文件名&gt;</code></td>
+<td>指定 Vault 密钥路径，文件名即渲染后的文件名</td>
+</tr>
+<tr>
+<td><code>agent-inject-template-&lt;文件名&gt;</code></td>
+<td>自定义 Go 模板，控制输出格式</td>
+</tr>
+<tr>
+<td><code>template-static-secret-render-interval</code></td>
+<td>KV v2 静态密钥的刷新间隔</td>
+</tr>
+<tr>
+<td>command</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>command：文件更新后自动执行的重载命令，让应用重新加载配置。对于 Spring Boot 应用，可以是 <code>curl -X POST http://localhost:8080/actuator/refresh</code></p>
+<p><strong>注意</strong>：注解必须写在 Pod 模板的 <code>metadata.annotations</code> 下，而不是 Deployment 顶层。这是最常见的配置错误。</p>
+<h4 id="2验证">2、验证</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">kubectl logs -f app-xxxxx -n app
+</span></span></code></pre></div><h3 id="五go应用代码">五、go应用代码</h3>
+<p>Go 应用只需读取 <code>/vault/secrets/app-config.env</code></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">package main
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">import <span class="o">(</span>
+</span></span><span class="line"><span class="cl">	<span class="s2">&#34;bufio&#34;</span>
+</span></span><span class="line"><span class="cl">	<span class="s2">&#34;fmt&#34;</span>
+</span></span><span class="line"><span class="cl">	<span class="s2">&#34;os&#34;</span>
+</span></span><span class="line"><span class="cl">	<span class="s2">&#34;strings&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">func loadEnvFile<span class="o">(</span>path string<span class="o">)</span> <span class="o">(</span>map<span class="o">[</span>string<span class="o">]</span>string, error<span class="o">)</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">	f, err :<span class="o">=</span> os.Open<span class="o">(</span>path<span class="o">)</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> err !<span class="o">=</span> nil <span class="o">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> nil, fmt.Errorf<span class="o">(</span><span class="s2">&#34;open config file: %w&#34;</span>, err<span class="o">)</span>
+</span></span><span class="line"><span class="cl">	<span class="o">}</span>
+</span></span><span class="line"><span class="cl">	defer f.Close<span class="o">()</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	env :<span class="o">=</span> make<span class="o">(</span>map<span class="o">[</span>string<span class="o">]</span>string<span class="o">)</span>
+</span></span><span class="line"><span class="cl">	scanner :<span class="o">=</span> bufio.NewScanner<span class="o">(</span>f<span class="o">)</span>
+</span></span><span class="line"><span class="cl">	<span class="k">for</span> scanner.Scan<span class="o">()</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">		line :<span class="o">=</span> strings.TrimSpace<span class="o">(</span>scanner.Text<span class="o">())</span>
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="nv">line</span> <span class="o">==</span> <span class="s2">&#34;&#34;</span> <span class="o">||</span> strings.HasPrefix<span class="o">(</span>line, <span class="s2">&#34;#&#34;</span><span class="o">)</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">			<span class="k">continue</span>
+</span></span><span class="line"><span class="cl">		<span class="o">}</span>
+</span></span><span class="line"><span class="cl">		parts :<span class="o">=</span> strings.SplitN<span class="o">(</span>line, <span class="s2">&#34;=&#34;</span>, 2<span class="o">)</span>
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> len<span class="o">(</span>parts<span class="o">)</span> !<span class="o">=</span> <span class="m">2</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">			<span class="k">continue</span>
+</span></span><span class="line"><span class="cl">		<span class="o">}</span>
+</span></span><span class="line"><span class="cl">		env<span class="o">[</span>strings.TrimSpace<span class="o">(</span>parts<span class="o">[</span>0<span class="o">])]</span> <span class="o">=</span> strings.TrimSpace<span class="o">(</span>parts<span class="o">[</span>1<span class="o">])</span>
+</span></span><span class="line"><span class="cl">	<span class="o">}</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> err :<span class="o">=</span> scanner.Err<span class="o">()</span><span class="p">;</span> err !<span class="o">=</span> nil <span class="o">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> nil, err
+</span></span><span class="line"><span class="cl">	<span class="o">}</span>
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> env, nil
+</span></span><span class="line"><span class="cl"><span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">func main<span class="o">()</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">	env, err :<span class="o">=</span> loadEnvFile<span class="o">(</span><span class="s2">&#34;/vault/secrets/app-config.env&#34;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> err !<span class="o">=</span> nil <span class="o">{</span>
+</span></span><span class="line"><span class="cl">		panic<span class="o">(</span>err<span class="o">)</span>
+</span></span><span class="line"><span class="cl">	<span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	dbHost :<span class="o">=</span> env<span class="o">[</span><span class="s2">&#34;DB_HOST&#34;</span><span class="o">]</span>
+</span></span><span class="line"><span class="cl">	dbUser :<span class="o">=</span> env<span class="o">[</span><span class="s2">&#34;DB_USER&#34;</span><span class="o">]</span>
+</span></span><span class="line"><span class="cl">	dbPassword :<span class="o">=</span> env<span class="o">[</span><span class="s2">&#34;DB_PASSWORD&#34;</span><span class="o">]</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	fmt.Printf<span class="o">(</span><span class="s2">&#34;Connecting to %s as %s\n&#34;</span>, dbHost, dbUser<span class="o">)</span>
+</span></span><span class="line"><span class="cl">	<span class="nv">_</span> <span class="o">=</span> dbPassword
+</span></span><span class="line"><span class="cl">	// 后续使用 dbPassword 建立数据库连接...
+</span></span><span class="line"><span class="cl"><span class="o">}</span>
+</span></span></code></pre></div><p><strong>关键点</strong>：文件路径是 <code>/vault/secrets/</code>，这是 Injector 默认的密钥卷挂载路径。文件名由注解中 <code>agent-inject-secret-</code> 后的字符串决定。</p>
+<h3 id="六注意事项">六、注意事项</h3>
+<h4 id="1vault-地址解析">1、Vault 地址解析</h4>
+<p>若 Vault 运行在 k3s 集群内（<code>vault</code> 命名空间），Injector 注入的 Agent 默认通过环境变量 <code>VAULT_ADDR</code> 连接。若 Vault 在集群外，需在 Deployment 注解中显式指定：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">vault.hashicorp.com/service: &#34;https://vault.internal:8200&#34;
+</span></span></code></pre></div><h4 id="2tls配置">2、tls配置</h4>
+<p>若 Vault 使用自签名证书，需将 CA 证书以 Secret 形式挂载，并通过注解指定：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">vault.hashicorp.com/ca-cert: &#34;/vault/tls/ca.crt&#34;
+</span></span><span class="line"><span class="cl">vault.hashicorp.com/tls-secret: &#34;vault-tls&#34;
+</span></span></code></pre></div><p><code>vault-tls</code> Secret 需包含 <code>ca.crt</code> 文件。生产环境<strong>不要</strong>使用 <code>tls-skip-verify</code>。</p>
+<h4 id="3资源限制">3、资源限制</h4>
+<p>Injector 注入的 sidecar 容器会持续运行并刷新密钥，建议为 Go 应用 Pod 预留少量额外资源（如 <code>requests.cpu: 50m</code>、<code>requests.memory: 64Mi</code>）以容纳 Agent 容器。</p>
+<h3 id="七常见问题排查">七、常见问题排查</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能原因</th>
+<th>排查方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod 未注入 sidecar</td>
+<td>注解写在了 Deployment 顶层</td>
+<td>检查注解是否在 <code>spec.template.metadata.annotations</code> 下</td>
+</tr>
+<tr>
+<td>Pod 启动失败，<code>vault-agent-init</code> 报错</td>
+<td>ServiceAccount 与 Vault 角色不匹配</td>
+<td>检查 <code>bound_service_account_names</code> 与 Pod 实际 SA 名称</td>
+</tr>
+<tr>
+<td>密钥文件为空或路径不存在</td>
+<td>模板路径错误（KV v1 vs v2）</td>
+<td>KV v2 必须用 <code>secret/data/路径</code>，取值用 <code>.Data.data.字段</code></td>
+</tr>
+<tr>
+<td>应用读不到新密钥</td>
+<td>静态密钥渲染间隔未到</td>
+<td>调整 <code>template-static-secret-render-interval</code></td>
+</tr>
+<tr>
+<td>Injector 无响应</td>
+<td>webhook 证书问题或网络不通</td>
+<td>检查 <code>kubectl logs -n vault deploy/vault-agent-injector</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>调试命令</strong>：</p>
+<p>bash</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl"># 查看 init 容器日志（认证失败时最有价值）
+</span></span><span class="line"><span class="cl">kubectl logs deploy/go-app -c vault-agent-init
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"># 查看 sidecar 日志（密钥刷新问题）
+</span></span><span class="line"><span class="cl">kubectl logs deploy/go-app -c vault-agent
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"># 检查 Pod 事件
+</span></span><span class="line"><span class="cl">kubectl describe pod -l app=go-app
+</span></span></code></pre></div><h3 id="八自定义挂载路径">八、自定义挂载路径</h3>
+<p>配置挂在到 /opt/config/config.json</p>
+<p>需要特别注意：<strong>将 <code>secret-volume-path</code> 设为 <code>/opt/config</code> 会导致该目录被卷挂载完全覆盖</strong>。如果镜像中 <code>/opt/config</code> 下原本有文件，它们会“消失”。你要求的文件名是 <code>config.json</code>，因此需要配合文件名注解来精确控制</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">annotations</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">vault.hashicorp.com/agent-inject</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;true&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">vault.hashicorp.com/role</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;go-app&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">vault.hashicorp.com/agent-inject-secret-config.json</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;secret/data/go-app/config&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">vault.hashicorp.com/agent-inject-template-config.json</span><span class="p">:</span><span class="w"> </span><span class="p">|</span><span class="sd">
+</span></span></span><span class="line"><span class="cl"><span class="sd">    {{- with secret &#34;secret/data/go-app/config&#34; -}}
+</span></span></span><span class="line"><span class="cl"><span class="sd">    {
+</span></span></span><span class="line"><span class="cl"><span class="sd">      &#34;db_host&#34;: &#34;{{ .Data.data.db_host }}&#34;,
+</span></span></span><span class="line"><span class="cl"><span class="sd">      &#34;db_user&#34;: &#34;{{ .Data.data.db_user }}&#34;,
+</span></span></span><span class="line"><span class="cl"><span class="sd">      &#34;db_password&#34;: &#34;{{ .Data.data.db_password }}&#34;
+</span></span></span><span class="line"><span class="cl"><span class="sd">    }
+</span></span></span><span class="line"><span class="cl"><span class="sd">    {{- end }}</span><span class="w">    
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">vault.hashicorp.com/secret-volume-path</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/opt/config&#34;</span><span class="w">
+</span></span></span></code></pre></div></div><div class="post-footer" id="post-footer">
+    <div class="post-info">
+        <div class="post-info-line">
+            <div class="post-info-mod">
+                <span>Updated on 2026-12-19</span>
+            </div></div>
+        <div class="post-info-line">
+            <div class="post-info-md"></div>
+            <div class="post-info-share">
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-info-more">
+        <section class="post-tags"><i class="fas fa-tags fa-fw" aria-hidden="true"></i>&nbsp;<a href="/tags/vault-agent/">vault-agent</a></section>
+        <section>
+            <span><a href="javascript:void(0);" onclick="window.history.back();">Back</a></span>&nbsp;|&nbsp;<span><a href="/">Home</a></span>
+        </section>
+    </div>
+
+    <div class="post-nav"><a href="/posts/2026-12-12-zabbix/" class="prev" rel="prev" title="zabbix"><i class="fas fa-angle-left fa-fw" aria-hidden="true"></i>zabbix</a>
+            <a href="/posts/2026-12-20-tempo/" class="next" rel="next" title="tempo">tempo<i class="fas fa-angle-right fa-fw" aria-hidden="true"></i></a></div>
+</div>
+</article></div>
+            </main><footer class="footer">
+        <div class="footer-container"><div class="footer-line">
+                </div><div class="footer-line" itemscope itemtype="http://schema.org/CreativeWork"><span class="author" itemprop="copyrightHolder">&nbsp;<a href="/" target="_blank">serialt</a></span></div>
+        </div>
+    </footer></div>
+
+        <div id="fixed-buttons"><a href="#" id="back-to-top" class="fixed-button" title="Back to Top">
+                <i class="fas fa-arrow-up fa-fw" aria-hidden="true"></i>
+            </a><a href="#" id="view-comments" class="fixed-button" title="View Comments">
+                <i class="fas fa-comment fa-fw" aria-hidden="true"></i>
+            </a>
+        </div><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/autocomplete.js@0.38.1/dist/autocomplete.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lazysizes@5.3.2/lazysizes.min.js"></script><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script><script type="text/javascript">window.config={"code":{"copyTitle":"Copy to clipboard","maxShownLines":80},"comment":{},"search":{"highlightTag":"em","lunrIndexURL":"/index.json","maxResultLength":10,"noResultsFound":"No results found","snippetLength":50,"type":"lunr"}};</script><script type="text/javascript" src="/js/theme.min.js"></script></body>
+</html>

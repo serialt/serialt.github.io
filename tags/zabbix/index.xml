@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>zabbix - Tag - Blog</title>
+        <link>https://serialt.github.io/tags/zabbix/</link>
+        <description>zabbix - Tag - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Mon, 07 Dec 2026 13:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/zabbix/" rel="self" type="application/rss+xml" /><item>
+    <title>zabbix</title>
+    <link>https://serialt.github.io/posts/2026-12-12-zabbix/</link>
+    <pubDate>Mon, 07 Dec 2026 13:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-12-zabbix/</guid>
+    <description><![CDATA[Zabbix 一、介绍 Zabbix 是一个开源的企业级监控平台，支持基础设施、操作系统、网络设备、数据库、应用程序和云资源监控。 主要功能： 功能 说明 主机监控 CPU、内]]></description>
+</item>
+</channel>
+</rss>

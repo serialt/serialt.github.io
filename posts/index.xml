@@ -4,7 +4,47 @@
         <link>https://serialt.github.io/posts/</link>
         <description>All Posts | Blog</description>
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
-            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/posts/" rel="self" type="application/rss+xml" /><item>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sat, 19 Dec 2026 12:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/posts/" rel="self" type="application/rss+xml" /><item>
+    <title>tempo</title>
+    <link>https://serialt.github.io/posts/2026-12-20-tempo/</link>
+    <pubDate>Sat, 19 Dec 2026 12:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-20-tempo/</guid>
+    <description><![CDATA[Grafana Tempo 一、概述 Grafana Tempo 是一个开源、易用且高扩展性的分布式追踪后端。它的核心设计理念是仅依赖对象存储即可运行，从而以极低的成本存储海量追踪数据。Te]]></description>
+</item>
+<item>
+    <title>vault-agent</title>
+    <link>https://serialt.github.io/posts/2026-12-19-vault-agent/</link>
+    <pubDate>Sat, 19 Dec 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-19-vault-agent/</guid>
+    <description><![CDATA[Vault Agent Injector Vault Agent Injector 是 HashiCorp 官方提供的 Kubernetes 集成组件，本质上是一个 Mutation Webhook Controller。它通过拦截 Pod 的创建事件，自动向 Pod 中注入 Vault Agent 容器，将 Vault 中的密钥渲染]]></description>
+</item>
+<item>
+    <title>zabbix</title>
+    <link>https://serialt.github.io/posts/2026-12-12-zabbix/</link>
+    <pubDate>Mon, 07 Dec 2026 13:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-12-zabbix/</guid>
+    <description><![CDATA[Zabbix 一、介绍 Zabbix 是一个开源的企业级监控平台，支持基础设施、操作系统、网络设备、数据库、应用程序和云资源监控。 主要功能： 功能 说明 主机监控 CPU、内]]></description>
+</item>
+<item>
+    <title>openartifact</title>
+    <link>https://serialt.github.io/posts/2026-12-07-oa/</link>
+    <pubDate>Mon, 07 Dec 2026 12:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-07-oa/</guid>
+    <description><![CDATA[OpenArtifact 用单个 Go 二进制文件 + PostgreSQL，替代 Nexus / Artifactory，统一托管多种包格式，内置权限、SSO 和漏洞扫描。 一、概述 1、核心]]></description>
+</item>
+<item>
+    <title>kkrepo</title>
+    <link>https://serialt.github.io/posts/2026-12-07-kkrepo/</link>
+    <pubDate>Mon, 07 Dec 2026 11:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-07-kkrepo/</guid>
+    <description><![CDATA[kkRepo 一、介绍 kkRepo 是一个由社区驱动的开源、自托管制品仓库，旨在解决 Sonatype Nexus 社区版的各类限制与痛点，为社区提供开放、可靠且可持续演进的制品管理方案。 可以]]></description>
+</item>
+<item>
     <title>k8s-extend</title>
     <link>https://serialt.github.io/posts/2026-11-29-k8s-extend/</link>
     <pubDate>Sun, 29 Nov 2026 11:45:27 &#43;0800</pubDate>
@@ -43,46 +83,6 @@
     <author>serialt</author>
     <guid>https://serialt.github.io/posts/2026-11-28-k8s-network/</guid>
     <description><![CDATA[NetworkPolicy NetworkPolicy 是 Kubernetes 提供的网络访问控制机制，用于限制 Pod 之间、Pod 与外部网络之间的通信。 可以把它理解为 Kubernetes 中的 Pod 级防火墙，通过定义允许的流量规则，实现网络]]></description>
-</item>
-<item>
-    <title>Cilium</title>
-    <link>https://serialt.github.io/posts/2026-11-28-cilium/</link>
-    <pubDate>Sat, 28 Nov 2026 17:45:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2026-11-28-cilium/</guid>
-    <description><![CDATA[Cilium Cilium 是一个基于 Linux eBPF 技术实现的 Kubernetes 网络插件（CNI），通过在 Linux 内核中运行 eBPF 程序，实现网络数据转发、安全策略和流量观测。 传统 CNI 通常依赖 Linux Bridg]]></description>
-</item>
-<item>
-    <title>redis</title>
-    <link>https://serialt.github.io/posts/2026-11-25-redis/</link>
-    <pubDate>Wed, 25 Nov 2026 19:45:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2026-11-25-redis/</guid>
-    <description><![CDATA[Redis Redis 特点 开源数据库 配置简单 支持内存存储数据 支持持久化存储数据 datafile 数据文件 *.rdb aof(append only file)文件，日志文件 支持多实例部署 支持主从复制、集群 支持事务]]></description>
-</item>
-<item>
-    <title>postgresql</title>
-    <link>https://serialt.github.io/posts/2026-11-25-postgresql/</link>
-    <pubDate>Wed, 25 Nov 2026 11:30:27 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2026-11-25-postgresql/</guid>
-    <description><![CDATA[PostgreSQL 一、安装 docker 安装 # docker-compose.yaml version: &#34;3&#34; services: postgres10-5432: image: &#34;postgres:10-bullseye&#34; container_name: postgres10-5432 shm_size: &#34;1gb&#34; restart: always ports: - &#34;5432:5432&#34; volumes: - /data/postgresql:/var/lib/postgresql/data - $PWD/init.sql:/docker-entrypoint-initdb.d/init.sql environment: - POSTGRES_PASSWORD=xxxxxxxxxxx # init.sql CREATE USER db_user WITH CREATEDB ENCRYPTED PASSWORD &#39;xxxxxxxxxx&#39;; alter user db_user superuser; mac ### install # 安装指定版本需要加@,例如 @14 brew install postgresql@14 # 查]]></description>
-</item>
-<item>
-    <title>gRPC</title>
-    <link>https://serialt.github.io/posts/2026-11-08-grpc-go/</link>
-    <pubDate>Sun, 08 Nov 2026 22:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2026-11-08-grpc-go/</guid>
-    <description><![CDATA[1、gRPC Go 简介 gRPC 是 Google 开源的高性能、跨语言的 RPC 框架，基于 HTTP/2 协议和 Protocol Buffers 序列化机制。gRPC Go（grpc-go）是 gRPC 官方提供的 Go 语言实现，广]]></description>
-</item>
-<item>
-    <title>nats</title>
-    <link>https://serialt.github.io/posts/2026-11-05-nats/</link>
-    <pubDate>Thu, 05 Nov 2026 21:50:01 &#43;0800</pubDate>
-    <author>serialt</author>
-    <guid>https://serialt.github.io/posts/2026-11-05-nats/</guid>
-    <description><![CDATA[NATS https://robustmq.com/zh/Blogs/38 1、简介 NATS 是一个简单、安全、高性能的开源消息系统，专为云原生应用、IoT 消息和微服务架构设计。它提供轻量级的发布/订阅、请求/响应和队列]]></description>
 </item>
 </channel>
 </rss>

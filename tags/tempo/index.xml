@@ -1,0 +1,16 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>tempo - Tag - Blog</title>
+        <link>https://serialt.github.io/tags/tempo/</link>
+        <description>tempo - Tag - Blog</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>tserialt@gmail.com (serialt)</managingEditor>
+            <webMaster>tserialt@gmail.com (serialt)</webMaster><lastBuildDate>Sat, 19 Dec 2026 12:45:27 &#43;0800</lastBuildDate><atom:link href="https://serialt.github.io/tags/tempo/" rel="self" type="application/rss+xml" /><item>
+    <title>tempo</title>
+    <link>https://serialt.github.io/posts/2026-12-20-tempo/</link>
+    <pubDate>Sat, 19 Dec 2026 12:45:27 &#43;0800</pubDate>
+    <author>serialt</author>
+    <guid>https://serialt.github.io/posts/2026-12-20-tempo/</guid>
+    <description><![CDATA[Grafana Tempo 一、概述 Grafana Tempo 是一个开源、易用且高扩展性的分布式追踪后端。它的核心设计理念是仅依赖对象存储即可运行，从而以极低的成本存储海量追踪数据。Te]]></description>
+</item>
+</channel>
+</rss>
